@@ -1,0 +1,12 @@
+{
+  "host": "0.0.0.0",
+  "port": 8000,
+  "aao_base_url": "http://127.0.0.1:43380/webapi",
+  "poll_interval_ms": 250,
+  "active_aircraft": "fenix_a320",
+  "autoswitch": true,
+  "request_timeout_seconds": 2.0,
+  "websocket_ping_interval_seconds": 20,
+  "log_level": "INFO",
+  "float_tolerance": 0.0001
+}
