@@ -36,7 +36,8 @@ html, body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh; /* without the part hidden behind a phone's browser bar */
+  width: 100%;
 }
 
 /* ---------------- Header ---------------- */
@@ -100,19 +101,23 @@ header {
 .dot.warn { background: var(--warning); }
 
 /* ---------------- Grid ---------------- */
-main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
+main { flex: 1 1 auto; min-height: 0; padding: min(var(--gap), 2vh); overflow: hidden; }
 
 .touch-grid {
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--grid-rows), minmax(0, 1fr));
-  gap: var(--grid-gap);
+  gap: min(var(--grid-gap), 2vh); /* tighter on low screens (phones) */
   height: 100%;
   width: 100%;
 }
 
 /* ---------------- Widgets ---------------- */
+/* Every cell is a size container: font sizes below are the usual ones, capped to a share of
+   the cell (cqh / cqw) so that nothing is cut off on a phone. Browsers without container
+   queries ignore the capped line and use the one before it. */
 .widget {
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -129,7 +134,9 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  line-height: 1.2;
   font-size: clamp(11px, 2vw, 16px);
+  font-size: min(clamp(11px, 2vw, 16px), 24cqh);
 }
 
 /* Buttons */
@@ -138,17 +145,20 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
   border: 2px solid var(--edge);
   color: var(--text);
   cursor: pointer;
-  gap: 4px;
+  gap: min(4px, 4cqh);
   transition: background 0.05s, border-color 0.1s, box-shadow 0.1s;
   -webkit-tap-highlight-color: transparent;
 }
 .widget-button .btn-title {
   font-weight: 700;
   font-size: clamp(12px, 2.2vw, 20px);
+  font-size: min(clamp(12px, 2.2vw, 20px), 27cqh, 17cqw);
   line-height: 1.1;
 }
 .widget-button .btn-sub {
+  line-height: 1.2;
   font-size: clamp(11px, 1.8vw, 16px);
+  font-size: min(clamp(11px, 1.8vw, 16px), 23cqh);
   font-weight: 700;
   color: var(--muted);
 }
@@ -206,11 +216,14 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: clamp(22px, 6vw, 72px);
+  font-size: min(clamp(22px, 6vw, 72px), 52cqh, 24cqw);
   line-height: 1;
   color: var(--text);
 }
 .widget-display.unavailable .disp-value { color: var(--muted); }
-/* "Managed" dot right of the value, as on the FCU; out of the flow so the value stays centred. */
+/* "Managed" dot right of the value, as on the FCU. Its room (0.2em gap + 0.3em dot) is always
+   reserved, so value and dot are centred together and the value does not jump when it lights. */
+.widget-display.has-dot .disp-value { margin-right: 0.5em; }
 .widget-display .disp-value {
   position: relative;
   display: flex;
@@ -268,6 +281,7 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: clamp(16px, 3.4vw, 34px);
+  font-size: min(clamp(16px, 3.4vw, 34px), 22cqh, 13cqw);
   line-height: 1.1;
   color: var(--text);
 }
@@ -290,6 +304,12 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
 .gauge-unit-text { fill: var(--muted); }
 .gauge-title-text { fill: var(--muted); font-weight: 700; letter-spacing: 0.06em; }
 .gauge-minmax-text { fill: var(--muted); }
+/* In a very small cell only the arc, the title and a large number stay readable. */
+@container (max-height: 90px) {
+  .gauge-needle, .gauge-hub, .gauge-unit-text, .gauge-minmax-text { display: none; }
+  .gauge-title-text { font-size: 26px; transform: translateY(18px); }
+  .gauge-value-text { font-size: 64px; transform: translateY(-28px); }
+}
 .widget-gauge.unavailable .gauge-value-arc { stroke: var(--edge); }
 .widget-gauge.unavailable .gauge-needle { stroke: var(--muted); }
 
@@ -303,7 +323,7 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
 .slider-track {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: min(5px, 1cqh);
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
@@ -320,7 +340,12 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
   background: var(--panel-2);
   color: var(--muted);
   font-weight: 700;
+  line-height: 1;
   font-size: clamp(12px, 2.6vw, 24px);
+  font-size: min(clamp(12px, 2.6vw, 24px), 62cqh / var(--steps));
+}
+.widget-slider.horizontal .slider-step {
+  font-size: min(clamp(12px, 2.6vw, 24px), 50cqh, 40cqw / var(--steps));
 }
 .slider-step.active {
   background: var(--accent);
@@ -338,6 +363,8 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
 
 /* Separator (divider line, optional centered label) */
 .widget-separator {
+  container-type: normal;
+  overflow: visible; /* the label may be taller than the thin row it sits in */
   background: transparent;
   gap: 8px;
 }
@@ -371,6 +398,13 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
 /* Read bottom-to-top instead of the default top-to-bottom. */
 .widget-separator.vertical .sep-label.up {
   transform: rotate(180deg);
+}
+
+/* Low screens (phones in landscape): spend the height on the grid, not on the header. */
+@media (max-height: 500px) {
+  header { padding-top: 4px; padding-bottom: 4px; }
+  .brand { font-size: 15px; }
+  .tab { font-size: 14px; padding: 7px 16px; }
 }
 
 /* Disconnected overlay shading on the whole grid */

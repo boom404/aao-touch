@@ -323,6 +323,7 @@
     }
     const track = document.createElement("div");
     track.className = "slider-track";
+    track.style.setProperty("--steps", (def.steps || []).length || 1); // for the font size
     const segs = (def.steps || []).map((s) => {
       const seg = document.createElement("div");
       seg.className = "slider-step";
@@ -435,6 +436,7 @@
     const d = document.createElement("div");
     d.className = "widget widget-display unavailable";
     if (def.style) d.classList.add(`style-${def.style}`);
+    if (def.has_dot) d.classList.add("has-dot");
     const title = document.createElement("div");
     title.className = "widget-label-text";
     title.textContent = def.label || "";

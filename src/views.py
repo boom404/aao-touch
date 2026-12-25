@@ -53,6 +53,7 @@ def public_widget(widget: Widget) -> dict:
             scale=widget.scale,
             dashes=widget.dashes,
             style=widget.style,
+            has_dot=widget.dot_when is not None,
             # Presentation overrides only - never the alternate's AAO references.
             alt=widget.alt.model_dump(
                 include={"decimals", "format", "pad", "scale"}, exclude_none=True
