@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import logging
 from typing import Annotated, Literal, Optional, Union
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 logger = logging.getLogger("src.config")
 
@@ -44,7 +45,20 @@ class Settings(BaseModel):
     autoswitch: bool = False
     # Extra host names whose pages may open the WebSocket. Only needed behind a proxy that
     # passes on neither the original Host nor X-Forwarded-Host, e.g. ["aao.example.lan"].
+    # Full URLs are accepted too and reduced to their host name.
     allowed_origins: list[str] = Field(default_factory=list)
+
+    @field_validator("allowed_origins")
+    @classmethod
+    def _host_names_only(cls, value: list[str]) -> list[str]:
+        hosts = []
+        for entry in value:
+            entry = entry.strip()
+            host = urlsplit(entry if "://" in entry else f"//{entry}").hostname
+            if not host:
+                raise ValueError(f"'{entry}' is not a host name or URL")
+            hosts.append(host)
+        return hosts
 
 
 # ---------------------------------------------------------------------------

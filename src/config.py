@@ -21,6 +21,7 @@ logger = logging.getLogger("src.config")
 # config/ lives next to the src package, i.e. <project>/config/.
 CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
+LOCAL_SETTINGS_NAME = "settings.local.json"  # personal overrides, ignored by git
 AIRCRAFT_DIR = CONFIG_DIR / "aircraft"
 
 
@@ -44,13 +45,21 @@ def _read_json(path: Path) -> dict:
 
 
 def load_settings(path: Path = SETTINGS_FILE) -> Settings:
-    """Load and validate ``settings.json``."""
+    """Load ``settings.json``, apply ``settings.local.json`` next to it, and validate.
+
+    The local file is optional and only holds the settings that differ.
+    """
     data = _read_json(path)
+    local = path.with_name(LOCAL_SETTINGS_NAME)
+    source = str(path)
+    if local.exists():
+        data.update(_read_json(local))
+        source += f" + {local.name}"
     try:
         settings = Settings(**data)
     except ValidationError as exc:
-        raise ConfigError(f"invalid settings ({path}):\n{exc}") from exc
-    logger.info("Loaded settings from %s", path)
+        raise ConfigError(f"invalid settings ({source}):\n{exc}") from exc
+    logger.info("Loaded settings from %s", source)
     return settings
 
 

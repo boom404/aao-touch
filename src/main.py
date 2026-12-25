@@ -185,7 +185,7 @@ async def _watch_active_profile(
 async def lifespan(app: FastAPI):
     settings = load_settings()
     _configure_logging(settings.log_level)
-    logger.info("Starting aao-touch on %s:%d", settings.host, settings.port)
+    logger.info("Starting AAO-Touch on %s:%d", settings.host, settings.port)
 
     client = _build_client(settings)
     connections = ConnectionManager()
@@ -216,7 +216,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        logger.info("Shutting down aao-touch")
+        logger.info("Shutting down AAO-Touch")
         stop_watch.set()
         watcher.cancel()
         with suppress(asyncio.CancelledError):
@@ -228,7 +228,7 @@ async def lifespan(app: FastAPI):
         await client.close()
 
 
-app = FastAPI(title="aao-touch", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="AAO-Touch", version="1.0.0", lifespan=lifespan)
 
 
 # ---------------------------------------------------------------------------
@@ -359,9 +359,7 @@ def _origin_allowed(websocket: WebSocket, allowed_origins: list[str]) -> bool:
         return False
     forwarded = websocket.headers.get("x-forwarded-host", "").split(",")
     own = [websocket.headers.get("host", ""), *forwarded]
-    return origin_host in {_hostname(h) for h in own if h.strip()} or origin_host in {
-        a.lower() for a in allowed_origins
-    }
+    return origin_host in {_hostname(h) for h in own if h.strip()} or origin_host in allowed_origins
 
 
 @app.websocket("/ws")
@@ -372,7 +370,7 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
     if not _origin_allowed(websocket, runtime.settings.allowed_origins):
         logger.warning(
             "Rejected WebSocket from origin %s (own host: %s). If this is your proxy, add its "
-            "host name to 'allowed_origins' in settings.json",
+            "host name to 'allowed_origins' in config/settings.local.json",
             websocket.headers.get("origin"), websocket.headers.get("host"),
         )
         await websocket.close(code=1008)

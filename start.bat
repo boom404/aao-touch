@@ -48,7 +48,7 @@ echo pip install failed ^(offline?^) - starting with the packages already instal
 
 :start
 echo.
-echo Starting aao-touch. Open http://localhost:8000 on this PC or http://^<local-ip^>:8000 on a tablet.
+echo Starting AAO-Touch. Open http://localhost:8000 on this PC or http://^<local-ip^>:8000 on a tablet.
 echo Press Ctrl+C to stop.
 echo.
 python -m src.app

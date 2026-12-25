@@ -25,6 +25,36 @@ def test_load_valid_settings(tmp_path):
     assert settings.poll_interval_ms == 250
 
 
+def test_local_settings_override_only_what_they_contain(tmp_path):
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps(valid_settings_dict()), encoding="utf-8")
+    (tmp_path / "settings.local.json").write_text('{"port": 9000}', encoding="utf-8")
+    settings = load_settings(path)
+    assert settings.port == 9000
+    assert settings.active_aircraft == "test_ac"
+
+
+def test_broken_local_settings_raise(tmp_path):
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps(valid_settings_dict()), encoding="utf-8")
+    (tmp_path / "settings.local.json").write_text('{"prot": 9000}', encoding="utf-8")
+    with pytest.raises(ConfigError, match="settings.local.json"):
+        load_settings(path)
+
+
+@pytest.mark.parametrize(
+    "entry", ["aao.example.lan", "https://aao.example.lan", "https://AAO.example.lan:8443/"]
+)
+def test_allowed_origins_accept_host_or_url(entry):
+    settings = Settings(**{**valid_settings_dict(), "allowed_origins": [entry]})
+    assert settings.allowed_origins == ["aao.example.lan"]
+
+
+def test_allowed_origins_reject_entry_without_host():
+    with pytest.raises(ValidationError):
+        Settings(**{**valid_settings_dict(), "allowed_origins": ["https://"]})
+
+
 def test_load_valid_aircraft(tmp_path):
     directory = tmp_path / "aircraft"
     directory.mkdir()

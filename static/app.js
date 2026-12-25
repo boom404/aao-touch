@@ -163,7 +163,7 @@
   }
 
   function onInitialState(msg) {
-    el.name.textContent = msg.aircraft ? msg.aircraft.name : "aao-touch";
+    el.name.textContent = msg.aircraft ? msg.aircraft.name : "AAO-Touch";
     pages = msg.pages || [];
     latestStates.clear();
     if (msg.states) {
