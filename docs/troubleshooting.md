@@ -13,7 +13,9 @@ and between the **PC and AAO** (*AAO ok*). It tells you where to look. The windo
 
 ## The page opens but stays on "reconnecting…"
 
-- Is the `start.bat` window still open?
+- Is the `start.bat` window still open? Pressing Ctrl+C in it stops the server, even if you only
+  wanted to copy text. To copy, select the text and press Enter. To start again, close the window
+  and double-click `start.bat`.
 - Behind a proxy, WebSocket connections and the original host name must be passed on. See
   [Tablet setup](tablet-setup.md#https-with-a-reverse-proxy).
 
