@@ -21,12 +21,20 @@
       "label": "N1 / SPD",
       "grid": { "gap": 12 },
       "layout": [
-        ["eng1_n1", "eng2_n1", ".", "."],
+        ["eng1_n1", "eng2_n1", "ldg_gear", "."],
         ["ias",     "alt",     "pfd", "flaps"]
       ]
     }
   ],  
   "widgets": [
+    {
+      "id": "ldg_gear", "type": "annunciator", "label": "LDG GEAR",
+      "lamps": [
+        { "upper_variable": "L:I_MIP_GEAR_1_U, Number", "lower_variable": "L:I_MIP_GEAR_1_L, Number" },
+        { "upper_variable": "L:I_MIP_GEAR_2_U, Number", "lower_variable": "L:I_MIP_GEAR_2_L, Number" },
+        { "upper_variable": "L:I_MIP_GEAR_3_U, Number", "lower_variable": "L:I_MIP_GEAR_3_L, Number" }
+      ]
+    },
     {"id": "sep_fcu", "type": "separator", "label": "FCU", "orientation": "horizontal", "height": 0.1},
     {"id": "fcu_spd", "type": "display", "style": "fcu", "label": "SPD", "value_variable": "L:N_FCU_SPEED, Number", "decimals": 0, "dashed_when": "L:B_FCU_SPEED_DASHED, Number", "dot_when": "L:I_FCU_SPEED_MANAGED, Number", "alt": {"when": "L:I_FCU_MACH_MODE, Number", "value_variable": "L:N_FCU_SPEED, Number", "label": "MACH", "format": ".{value}", "pad": 2}},
     {"id": "fcu_hdg", "type": "display", "style": "fcu", "label": "HDG", "value_variable": "L:N_FCU_HEADING, Number", "decimals": 0, "pad": 3, "dashed_when": "L:B_FCU_HEADING_DASHED, Number", "dot_when": "L:I_FCU_HEADING_MANAGED, Number", "alt": {"when": "L:I_FCU_TRACK_FPA_MODE, Number", "value_variable": "L:N_FCU_HEADING, Number", "label": "TRK"}},

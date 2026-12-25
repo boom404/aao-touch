@@ -212,6 +212,27 @@ class MultilineWidget(_WidgetBase):
     rows: list[MultilineRow] = Field(min_length=1)
 
 
+class Lamp(BaseModel):
+    """One annunciator with an upper and a lower half, lit while its variable is non-zero."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    upper_variable: str
+    lower_variable: str
+
+
+class AnnunciatorWidget(_WidgetBase):
+    """A row of small read-only cockpit lamps in one cell (e.g. LDG GEAR)."""
+
+    type: Literal["annunciator"]
+    label: Optional[str] = None
+    lamps: list[Lamp] = Field(min_length=1)
+    upper_text: str = "UNLK"
+    lower_text: str = "\u25bc"
+    upper_style: Literal["active", "warning", "danger"] = "danger"
+    lower_style: Literal["active", "warning", "danger"] = "active"
+
+
 class LabelWidget(_WidgetBase):
     type: Literal["label"]
     label: str
@@ -269,6 +290,7 @@ Widget = Annotated[
         GaugeWidget,
         DisplayWidget,
         MultilineWidget,
+        AnnunciatorWidget,
         LabelWidget,
         SpacerWidget,
         SeparatorWidget,

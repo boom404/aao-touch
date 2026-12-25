@@ -258,6 +258,7 @@
       case "display": return buildDisplay(def);
       case "multiline": return buildMultiline(def);
       case "slider": return buildSlider(def);
+      case "annunciator": return buildAnnunciator(def);
       case "label": return buildLabel(def);
       case "spacer": return buildSpacer(def);
       case "separator": return buildSeparator(def);
@@ -350,6 +351,40 @@
           if (sg.step.style) sg.el.classList.add(`seg-${sg.step.style}`);
         }
       });
+    });
+    return d;
+  }
+
+  // ---- Annunciator (row of two-part cockpit lamps, e.g. LDG GEAR) ----
+  function buildAnnunciator(def) {
+    const d = document.createElement("div");
+    d.className = "widget widget-annunciator unavailable";
+    if (def.label) {
+      const t = document.createElement("div");
+      t.className = "widget-label-text";
+      t.textContent = def.label;
+      d.appendChild(t);
+    }
+    const row = d.appendChild(document.createElement("div"));
+    row.className = "ann-row";
+    const halves = []; // same order as state.values: upper, lower per lamp
+    for (let i = 0; i < def.lamps; i++) {
+      const lamp = row.appendChild(document.createElement("div"));
+      lamp.className = "ann-lamp";
+      for (const [text, style] of [[def.upper_text, def.upper_style], [def.lower_text, def.lower_style]]) {
+        const half = lamp.appendChild(document.createElement("div"));
+        half.className = `ann-half ann-${style}`;
+        half.textContent = text;
+        halves.push(half);
+      }
+    }
+
+    updaters.set(def.id, (state) => {
+      const ok = state.available && Array.isArray(state.values);
+      d.classList.toggle("unavailable", !ok);
+      halves.forEach((half, i) =>
+        half.classList.toggle("lit", ok && Number(state.values[i]) > 0)
+      );
     });
     return d;
   }

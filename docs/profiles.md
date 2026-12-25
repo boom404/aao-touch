@@ -173,6 +173,7 @@ Every widget needs an `id` and a `type`. The examples below go into the `widgets
 | [`multiline`](#multiline) | several values below each other |
 | [`gauge`](#gauge) | a round gauge with a needle |
 | [`slider`](#slider) | the position of a lever, such as the flaps |
+| [`annunciator`](#annunciator) | a row of cockpit lamps, such as LDG GEAR |
 | [`label`](#label-and-spacer) | fixed text |
 | [`separator`](#separator) | a dividing line |
 | [`spacer`](#label-and-spacer) | nothing |
@@ -266,6 +267,22 @@ Shows a lever with fixed positions. It only displays the position, you cannot dr
 
 The step closest to the current value is highlighted. `orientation` is `vertical` (default) or
 `horizontal`. A step can have its own `style`: `active`, `warning` or `danger`.
+
+### Annunciator
+
+Small cockpit lamps side by side, each with an upper and a lower half. It only displays them.
+
+```json
+{ "id": "ldg_gear", "type": "annunciator", "label": "LDG GEAR",
+  "lamps": [
+    { "upper_variable": "L:I_MIP_GEAR_1_U, Number", "lower_variable": "L:I_MIP_GEAR_1_L, Number" },
+    { "upper_variable": "L:I_MIP_GEAR_2_U, Number", "lower_variable": "L:I_MIP_GEAR_2_L, Number" }
+  ] }
+```
+
+A half lights up while its variable is above zero. By default the upper half shows a red `UNLK` and
+the lower half a green triangle. Change this with `upper_text`, `lower_text`, `upper_style` and
+`lower_style` (`active`, `warning` or `danger`).
 
 ### Separator
 

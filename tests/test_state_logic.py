@@ -62,6 +62,30 @@ def test_display_alt_swaps_value_and_label_on_condition(aircraft_dict):
     assert st.value == 12 and st.state_label == "GS"
 
 
+def test_annunciator_reads_upper_and_lower_per_lamp(aircraft_dict):
+    from src.models import Aircraft
+    from src.views import public_pages
+
+    aircraft_dict["pages"][0]["widgets"].append({
+        "id": "gear", "type": "annunciator", "row": 4, "col": 2,
+        "lamps": [
+            {"upper_variable": "L:U1", "lower_variable": "L:L1"},
+            {"upper_variable": "L:U2", "lower_variable": "L:L2"},
+        ],
+    })
+    aircraft = Aircraft(**aircraft_dict)
+    m = StateManager(aircraft)
+
+    assert {"L:U1", "L:L1", "L:U2", "L:L2"} <= set(m.read_refs())
+
+    m.update({"L:U1": 1, "L:L1": 0, "L:U2": 0, "L:L2": 1}, connected=True)
+    assert m.snapshot()["gear"].values == [1, 0, 0, 1]
+
+    public = public_pages(aircraft)[0]["widgets"][-1]
+    assert public["lamps"] == 2
+    assert "L:U1" not in str(public)
+
+
 def test_multiline_resolves_one_value_per_row(aircraft_dict):
     from src.models import Aircraft
 

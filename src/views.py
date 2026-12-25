@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from .models import (
     Aircraft,
+    AnnunciatorWidget,
     ButtonWidget,
     DisplayWidget,
     GaugeWidget,
@@ -65,6 +66,14 @@ def public_widget(widget: Widget) -> dict:
                 {"label": r.label, "unit": r.unit, "decimals": r.decimals, "format": r.format}
                 for r in widget.rows
             ]
+        )
+    elif isinstance(widget, AnnunciatorWidget):
+        base.update(
+            lamps=len(widget.lamps),
+            upper_text=widget.upper_text,
+            lower_text=widget.lower_text,
+            upper_style=widget.upper_style,
+            lower_style=widget.lower_style,
         )
     elif isinstance(widget, SeparatorWidget):
         base.update(

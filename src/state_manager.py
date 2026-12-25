@@ -13,6 +13,7 @@ from typing import Optional
 from .aao_client import Value
 from .models import (
     Aircraft,
+    AnnunciatorWidget,
     ButtonWidget,
     DisplayWidget,
     GaugeWidget,
@@ -83,6 +84,8 @@ class StateManager:
             return refs
         if isinstance(widget, MultilineWidget):
             return [r.value_variable for r in widget.rows]
+        if isinstance(widget, AnnunciatorWidget):
+            return [r for lamp in widget.lamps for r in (lamp.upper_variable, lamp.lower_variable)]
         ref = StateManager._read_ref(widget)
         return [ref] if ref else []
 
@@ -140,6 +143,11 @@ class StateManager:
 
         if isinstance(widget, MultilineWidget):
             values = [self._values.get(r.value_variable) for r in widget.rows]
+            return WidgetState(values=values, active=None, available=available)
+
+        if isinstance(widget, AnnunciatorWidget):
+            # Flat list: upper, lower of the first lamp, then of the second, and so on.
+            values = [self._values.get(r) for r in self._widget_refs(widget)]
             return WidgetState(values=values, active=None, available=available)
 
         # gauge / slider
