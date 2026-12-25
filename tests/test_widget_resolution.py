@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from src.aao_client import FakeAAOClient, action_payload, is_string_ref, wrap_read
 from src.models import ButtonWidget
-from src.services import WidgetService
+from src.services import HoldTracker, WidgetService
 
 
 async def test_press_resolves_to_configured_action(aircraft):
@@ -20,16 +20,18 @@ async def test_press_resolves_to_configured_action(aircraft):
 
 async def test_release_runs_release_action(aircraft):
     client = FakeAAOClient()
-    service = WidgetService(aircraft, client)
-    await service.release("btn_nostate")
+    holds = HoldTracker(client)
+    await holds.press(WidgetService(aircraft, client), "btn_nostate")
+    await holds.release("btn_nostate")
     assert client.executed[-1].event == "SOME_EVENT_OFF"
 
 
 async def test_release_without_release_action_is_noop(aircraft):
     client = FakeAAOClient()
-    service = WidgetService(aircraft, client)
-    await service.release("btn_bin")  # has no release_action
-    assert client.executed == []
+    holds = HoldTracker(client)
+    await holds.press(WidgetService(aircraft, client), "btn_bin")  # has no release_action
+    await holds.release("btn_bin")
+    assert len(client.executed) == 1
 
 
 async def test_unknown_widget_id_rejected(aircraft):

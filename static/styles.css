@@ -182,6 +182,8 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
   background: #20344e;
   transform: translateY(1px);
 }
+/* The last press was not confirmed by AAO (shown briefly). */
+.widget-button.failed { outline: 4px solid var(--danger); outline-offset: -4px; }
 .widget-button.disabled,
 .widget-button.unavailable {
   opacity: 0.4;
@@ -208,6 +210,32 @@ main { flex: 1 1 auto; padding: var(--gap); overflow: hidden; }
   color: var(--text);
 }
 .widget-display.unavailable .disp-value { color: var(--muted); }
+/* "Managed" dot right of the value, as on the FCU; out of the flow so the value stays centred. */
+.widget-display .disp-value {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12em;
+  height: 1em;
+}
+.widget-display .disp-value .dash { width: 0.36em; height: 0.11em; background: currentColor; }
+.widget-display.dot-on .disp-value::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 0.2em);
+  top: 50%;
+  width: 0.3em; height: 0.3em;
+  margin-top: -0.15em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Airbus FCU look: amber on black (dashes and dot follow via currentColor). */
+.widget-display.style-fcu { background: #0b0d10; }
+.widget-display.style-fcu .widget-label-text,
+.widget-display.style-fcu .disp-value { color: #ff9d26; }
+.widget-display.style-fcu.unavailable .disp-value { color: var(--muted); }
 
 /* Multiline (several value rows stacked in one cell) */
 .widget-multiline {

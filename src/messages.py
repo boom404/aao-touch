@@ -25,27 +25,18 @@ def initial_state(
     }
 
 
-def widget_state(widget_id: str, state: WidgetState) -> dict:
-    return {
-        "type": "widget_state",
-        "widget_id": widget_id,
-        "value": state.value,
-        "values": state.values,
-        "active": state.active,
-        "available": state.available,
-        "disabled": state.disabled,
-        "state_index": state.state_index,
-        "state_label": state.state_label,
-        "state_style": state.state_style,
-    }
+def widget_states(states: dict[str, WidgetState]) -> dict:
+    """All widgets that changed in one poll, in the same shape as ``initial_state``."""
+    return {"type": "widget_states", "states": {w: s.model_dump() for w, s in states.items()}}
 
 
 def aao_status(connected: bool, message: str) -> dict:
     return {"type": "aao_status", "connected": connected, "message": message}
 
 
-def error(code: str, message: str) -> dict:
-    return {"type": "error", "code": code, "message": message}
+def error(code: str, message: str, widget_id: str | None = None) -> dict:
+    """``widget_id`` is set when the error belongs to a press/release of that widget."""
+    return {"type": "error", "code": code, "message": message, "widget_id": widget_id}
 
 
 def pong() -> dict:

@@ -20,6 +20,7 @@ import logging
 import os
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, WebSocket
 from fastapi.responses import FileResponse, JSONResponse
@@ -47,7 +48,7 @@ from .models import (
     Settings,
 )
 from .polling import Poller
-from .services import WidgetService
+from .services import HoldTracker, WidgetService
 from .state_manager import StateManager
 from .views import public_aircraft, public_pages
 
@@ -156,6 +157,11 @@ async def _watch_active_profile(
             runtime.load(keep_page=runtime.active_page)
         except ConfigError as exc:
             logger.warning("Live-reload skipped — invalid profile:\n%s", exc)
+            if isinstance(exc.__cause__, OSError):
+                last_mtime = -1.0  # file was locked, not wrong: retry on the next cycle
+            continue
+        except Exception:  # noqa: BLE001 - a bad profile must never end the watcher
+            logger.exception("Live-reload failed")
             continue
 
         # Keep buttons "available" instead of flashing unavailable until the next poll.
@@ -293,10 +299,21 @@ async def list_aircraft() -> list[dict]:
     return result
 
 
+def _load_listed_aircraft(aircraft_id: str) -> Aircraft:
+    """Load a profile by client-supplied id.
+
+    The id must be one of the files in the profile folder. Never build a path from it
+    first: ``..\\``, ``C:\\`` and ``\\\\host\\share`` would all escape the folder on Windows.
+    """
+    if aircraft_id not in list_aircraft_ids():
+        raise ConfigError(f"unknown aircraft '{aircraft_id}'")
+    return load_aircraft(aircraft_id)
+
+
 @app.get("/api/aircraft/{aircraft_id}")
 async def get_aircraft(aircraft_id: str):
     try:
-        ac = load_aircraft(aircraft_id)
+        ac = _load_listed_aircraft(aircraft_id)
     except ConfigError:
         return JSONResponse({"error": "not_found"}, status_code=404)
     data = public_aircraft(ac)
@@ -307,7 +324,7 @@ async def get_aircraft(aircraft_id: str):
 @app.get("/api/aircraft/{aircraft_id}/pages")
 async def get_aircraft_pages(aircraft_id: str):
     try:
-        ac = load_aircraft(aircraft_id)
+        ac = _load_listed_aircraft(aircraft_id)
     except ConfigError:
         return JSONResponse({"error": "not_found"}, status_code=404)
     return public_pages(ac)
@@ -316,11 +333,52 @@ async def get_aircraft_pages(aircraft_id: str):
 # ---------------------------------------------------------------------------
 # WebSocket endpoint
 # ---------------------------------------------------------------------------
+def _hostname(netloc: str) -> str | None:
+    try:
+        return urlsplit(f"//{netloc.strip()}").hostname
+    except ValueError:
+        return None
+
+
+def _origin_allowed(websocket: WebSocket, allowed_origins: list[str]) -> bool:
+    """True unless a browser opened the socket from some other website.
+
+    Browsers do not apply the same-origin policy to WebSockets, so without this any page
+    open on a device in the LAN could press buttons. Pages cannot set request headers on a
+    WebSocket, which is why X-Forwarded-Host (set by a proxy) can be trusted here. Ports are
+    ignored because proxies often drop them.
+    """
+    origin = websocket.headers.get("origin")
+    if origin is None:
+        return True  # not a browser
+    try:
+        origin_host = urlsplit(origin).hostname
+    except ValueError:
+        return False
+    if origin_host is None:  # e.g. "null" from a sandboxed frame or a local file
+        return False
+    forwarded = websocket.headers.get("x-forwarded-host", "").split(",")
+    own = [websocket.headers.get("host", ""), *forwarded]
+    return origin_host in {_hostname(h) for h in own if h.strip()} or origin_host in {
+        a.lower() for a in allowed_origins
+    }
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket) -> None:
     connections: ConnectionManager = app.state.connections
     runtime: Runtime = app.state.runtime
 
+    if not _origin_allowed(websocket, runtime.settings.allowed_origins):
+        logger.warning(
+            "Rejected WebSocket from origin %s (own host: %s). If this is your proxy, add its "
+            "host name to 'allowed_origins' in settings.json",
+            websocket.headers.get("origin"), websocket.headers.get("host"),
+        )
+        await websocket.close(code=1008)
+        return
+
+    holds = HoldTracker(runtime.client)
     await connections.connect(websocket)
     # Send the full initial state to the freshly connected client.
     await connections.send_personal(
@@ -336,17 +394,21 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
     try:
         while True:
             raw = await websocket.receive_text()
+            holds.touch()
             if len(raw) > MAX_WS_MESSAGE_BYTES:
                 await connections.send_personal(
                     websocket, messages.error("MESSAGE_TOO_LARGE", "Message too large")
                 )
                 continue
-            await _handle_client_message(raw, websocket, connections, runtime)
+            await _handle_client_message(raw, websocket, connections, runtime, holds)
     except WebSocketDisconnect:
         await connections.disconnect(websocket)
     except Exception as exc:  # noqa: BLE001 - keep the server alive on any client error
         logger.debug("WebSocket error, dropping client: %s", exc)
         await connections.disconnect(websocket)
+    finally:
+        # The tablet can no longer send a release for whatever it was holding.
+        await holds.release_all()
 
 
 async def _handle_client_message(
@@ -354,6 +416,7 @@ async def _handle_client_message(
     websocket: WebSocket,
     connections: ConnectionManager,
     runtime: Runtime,
+    holds: HoldTracker,
 ) -> None:
     try:
         payload = json.loads(raw)
@@ -378,14 +441,16 @@ async def _handle_client_message(
     # Resolve the service fresh each time so presses use the latest (possibly reloaded) profile.
     service: WidgetService = runtime.service
     if isinstance(message, PressMessage):
-        error = await service.press(message.widget_id)
+        error = await holds.press(service, message.widget_id)
     elif isinstance(message, ReleaseMessage):
-        error = await service.release(message.widget_id)
+        error = await holds.release(message.widget_id)
     else:  # pragma: no cover - exhaustive
         error = None
 
     if error is not None:
-        await connections.send_personal(websocket, messages.error(error.code, error.message))
+        await connections.send_personal(
+            websocket, messages.error(error.code, error.message, message.widget_id)
+        )
 
 
 class _NoCacheStaticFiles(StaticFiles):

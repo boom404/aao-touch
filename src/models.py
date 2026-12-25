@@ -42,6 +42,9 @@ class Settings(BaseModel):
     # ``active_aircraft`` to whichever profile's ``match`` patterns fit. ``active_aircraft``
     # remains the startup default / fallback when nothing matches.
     autoswitch: bool = False
+    # Extra host names whose pages may open the WebSocket. Only needed behind a proxy that
+    # passes on neither the original Host nor X-Forwarded-Host, e.g. ["aao.example.lan"].
+    allowed_origins: list[str] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -146,6 +149,11 @@ class DisplayAlt(BaseModel):
     when: str               # AAO read reference; non-zero => use this alternate
     value_variable: str
     label: Optional[str] = None
+    # Presentation overrides while the alternate is active (None => keep the display's own).
+    decimals: Optional[int] = Field(default=None, ge=0)
+    format: Optional[str] = None
+    pad: Optional[int] = Field(default=None, ge=0)
+    scale: Optional[float] = None
 
 
 class DisplayWidget(_WidgetBase):
@@ -156,6 +164,14 @@ class DisplayWidget(_WidgetBase):
     decimals: Optional[int] = Field(default=None, ge=0)
     format: str = "{value}"
     alt: Optional[DisplayAlt] = None
+    # Autopilot-panel extras (e.g. an Airbus FCU window):
+    pad: int = Field(default=0, ge=0)       # zero-pad the integer part to this many digits
+    signed: bool = False                    # prefix positive values with "+"
+    scale: float = 1.0                      # factor applied to the value before display
+    dashed_when: Optional[str] = None       # non-zero => show ``dashes`` instead of the value
+    dashes: str = "---"
+    dot_when: Optional[str] = None          # non-zero => show the "managed" dot
+    style: Optional[Literal["fcu"]] = None  # "fcu" => amber on black, like an Airbus FCU
 
 
 class MultilineRow(BaseModel):
@@ -402,3 +418,7 @@ class WidgetState(BaseModel):
     state_index: Optional[int] = None
     state_label: Optional[str] = None
     state_style: Optional[str] = None
+    # Displays: value is dashed out / managed dot lit / alternate source in use.
+    dashed: bool = False
+    dot: bool = False
+    alt: bool = False

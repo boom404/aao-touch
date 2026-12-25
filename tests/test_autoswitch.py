@@ -14,6 +14,7 @@ from src.autoswitch import (
     build_match_rules,
     resolve_aircraft,
 )
+from src.config import ConfigError
 from src.connection_manager import ConnectionManager
 from src.models import Settings
 
@@ -151,3 +152,37 @@ async def test_offline_client_is_skipped():
 
     await switcher._check_once()
     assert runtime.settings.active_aircraft == "fenix_a320"
+
+
+async def test_profile_added_while_running_is_picked_up(tmp_path):
+    settings = Settings(**{**valid_settings_dict(), "active_aircraft": "old"})
+    client = FakeAAOClient({TITLE_REF: "Cessna 172"})
+    runtime = _Runtime(settings, client, {"old": _aircraft("old"), "c172": _aircraft("c172")})
+    switcher = AutoSwitcher(client, runtime, ConnectionManager(), directory=tmp_path)
+    await switcher._check_once()
+    assert settings.active_aircraft == "old"
+
+    _write_profile(tmp_path, "c172", ["cessna*"])
+    switcher._refresh_rules()
+    await switcher._check_once()
+    assert settings.active_aircraft == "c172"
+
+
+async def test_failed_switch_is_retried():
+    settings = Settings(**{**valid_settings_dict(), "active_aircraft": "old"})
+    client = FakeAAOClient({TITLE_REF: "Cessna 172"})
+    runtime = _Runtime(settings, client, {"old": _aircraft("old"), "c172": _aircraft("c172")})
+    switcher = AutoSwitcher(client, runtime, ConnectionManager())
+    switcher._rules = [("c172", ["cessna*"])]
+
+    load = runtime.load
+
+    def broken(keep_page=None):
+        raise ConfigError("locked")
+
+    runtime.load = broken
+    await switcher._check_once()
+    assert settings.active_aircraft == "old"
+    runtime.load = load
+    await switcher._check_once()
+    assert settings.active_aircraft == "c172"

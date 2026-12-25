@@ -52,6 +52,17 @@ def build_match_rules(directory: Path = AIRCRAFT_DIR) -> list[Rule]:
     return rules
 
 
+def _profile_stamp(directory: Path) -> dict[str, int]:
+    """File name -> mtime of every profile, to notice added, edited or removed ones."""
+    stamp: dict[str, int] = {}
+    for path in directory.glob("*.json"):
+        try:
+            stamp[path.name] = path.stat().st_mtime_ns
+        except OSError:  # removed in between
+            continue
+    return stamp
+
+
 def resolve_aircraft(title: str, rules: list[Rule]) -> Optional[str]:
     """Return the best-matching aircraft id for a sim title, or None if none match.
 
@@ -79,12 +90,15 @@ class AutoSwitcher:
         runtime: "Runtime",
         connections: ConnectionManager,
         interval_s: float = AUTOSWITCH_INTERVAL_S,
+        directory: Path = AIRCRAFT_DIR,
     ) -> None:
         self._client = client
         self._runtime = runtime
         self._connections = connections
         self._interval = interval_s
-        self._rules = build_match_rules()
+        self._directory = directory
+        self._stamp = _profile_stamp(directory)
+        self._rules = build_match_rules(directory)
         self._last_title: Optional[str] = None
         self._task: asyncio.Task | None = None
         self._stop = asyncio.Event()
@@ -93,9 +107,8 @@ class AutoSwitcher:
         if not self._rules:
             logger.warning(
                 "autoswitch enabled but no aircraft profile declares 'match' patterns — "
-                "staying on '%s'", self._runtime.settings.active_aircraft,
+                "staying on '%s' until one does", self._runtime.settings.active_aircraft,
             )
-            return
         if self._task is None:
             self._stop.clear()
             self._task = asyncio.create_task(self._run(), name="autoswitch")
@@ -122,9 +135,19 @@ class AutoSwitcher:
             except asyncio.TimeoutError:
                 pass
             try:
+                self._refresh_rules()
                 await self._check_once()
             except Exception:  # noqa: BLE001 - never let the task die
                 logger.exception("Autoswitch check failed")
+
+    def _refresh_rules(self) -> None:
+        """Re-read the match rules when a profile was added, edited or removed."""
+        stamp = _profile_stamp(self._directory)
+        if stamp == self._stamp:
+            return
+        self._stamp = stamp
+        self._rules = build_match_rules(self._directory)
+        self._last_title = None  # match the current title against the new rules
 
     async def _check_once(self) -> None:
         if not self._client.healthy:
@@ -155,6 +178,7 @@ class AutoSwitcher:
                 "autoswitch: failed to load '%s', staying on '%s': %s", target, previous, exc
             )
             self._runtime.settings.active_aircraft = previous
+            self._last_title = None  # try again on the next check
             return
 
         # Keep buttons "available" instead of flashing unavailable until the next poll.

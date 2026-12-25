@@ -44,7 +44,20 @@ def public_widget(widget: Widget) -> dict:
             danger_from=widget.danger_from,
         )
     elif isinstance(widget, DisplayWidget):
-        base.update(unit=widget.unit, decimals=widget.decimals, format=widget.format)
+        base.update(
+            unit=widget.unit,
+            decimals=widget.decimals,
+            format=widget.format,
+            pad=widget.pad,
+            signed=widget.signed,
+            scale=widget.scale,
+            dashes=widget.dashes,
+            style=widget.style,
+            # Presentation overrides only - never the alternate's AAO references.
+            alt=widget.alt.model_dump(
+                include={"decimals", "format", "pad", "scale"}, exclude_none=True
+            ) if widget.alt else None,
+        )
     elif isinstance(widget, MultilineWidget):
         base.update(
             rows=[

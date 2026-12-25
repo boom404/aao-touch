@@ -83,7 +83,8 @@ Plain `http://<ip>:8000` only yields a shortcut that opens in a browser tab. Two
   its own host domain at the **root** (`https://aao.example.lan/`, *not* under a subpath – the
   manifest scope and asset paths are absolute `/`). The proxy terminates TLS and proxies
   internally to `http://<pc-ip>:8000`; pass through the WebSocket upgrade on `/ws` (default in
-  Traefik). The frontend picks the WS URL automatically (`wss://` on HTTPS). Chrome then offers
+  Traefik) and the original host name (`Host` or `X-Forwarded-Host`; nginx needs
+  `proxy_set_header Host $host;`). The frontend picks the WS URL automatically (`wss://` on HTTPS). Chrome then offers
   **"Install app"** → its own window.
 - **For a single test tablet without a proxy:** in Chrome under `chrome://flags`, add the origin
   `http://<ip>:8000` to *"Insecure origins treated as secure"* and fully restart Chrome. This
@@ -123,6 +124,8 @@ config/
 - Adjust `aao_base_url` to your AAO port if you changed it (the secondary port is always primary + 1).
 - `active_aircraft` = filename (without `.json`) of the startup profile.
 - `poll_interval_ms` = how often the backend asks AAO for the required variables.
+- `allowed_origins` (optional) = extra host names whose pages may connect, e.g.
+  `["aao.example.lan"]`. Only needed behind a proxy that does not pass on the original host name.
 
 ### Structure of an aircraft profile
 
@@ -221,6 +224,10 @@ Alternatively, column/row widths can be set directly on the grid
   "unit": "kt", "decimals": 0, "format": "{value} {unit}" }
 ```
 
+Optional for autopilot panels: `pad` (leading zeros), `signed` (`+` prefix), `scale`
+(factor), `dashed_when` / `dashes` (show dashes while a variable is non-zero), `dot_when`
+(“managed” dot), `style: "fcu"` (amber on black) and `alt` (switch source, label and format, e.g. SPD ↔ MACH).
+
 **Gauge** – circular SVG display with an arc, a needle and an optional warning/danger range:
 ```json
 { "id": "eng1_n1", "type": "gauge", "label": "ENG 1 N1",
@@ -254,6 +261,10 @@ Multi-state (e.g. OFF / TAXI / T.O):
 
 Optional button fields: `release_action`, `repeat_action`, `repeat_interval_ms`, plus
 `disabled_when` inside `state`.
+
+While a button is held, `repeat_action` runs every `repeat_interval_ms` (default 250, at least
+50). `release_action` runs when the button is let go, and also if the tablet disconnects or goes
+silent for 12 seconds while holding it.
 
 ---
 
@@ -305,6 +316,8 @@ StreamDeck plugin and is fully documented there. No other module talks to AAO di
 - **No authentication in version 1.** Run the server only on a **trusted local network**, do not
   expose it to the internet. The code is structured so that auth can be added later (one place:
   the WebSocket/HTTP layer in `main.py`).
+- Pages from **other websites** cannot connect: the WebSocket only accepts pages served from its
+  own host name (or one listed in `allowed_origins`).
 - The browser **cannot** inject arbitrary script names, RPN code or file paths: it only sends
   widget IDs that are resolved server-side against the profile configuration. Actions are only
   possible for widgets of type `button`. There is no `eval`/`exec`, no shell calls and no dynamic

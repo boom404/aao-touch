@@ -62,7 +62,7 @@ class AAOClientProtocol(Protocol):
     @property
     def healthy(self) -> bool: ...
 
-    async def execute(self, action: Action) -> None: ...
+    async def execute(self, action: Action) -> bool: ...
 
     async def read(self, ref: str) -> Value: ...
 
@@ -93,7 +93,19 @@ class AAOClient:
 
     @property
     def healthy(self) -> bool:
+        """Outcome of the latest poll (``read_many``).
+
+        Writes and single reads run concurrently with the poll and deliberately do not
+        touch this, so one failed press cannot mark the whole panel as disconnected.
+        """
         return self._healthy
+
+    def _set_healthy(self, healthy: bool) -> None:
+        if healthy and not self._healthy:
+            logger.info("AAO WebAPI reachable at %s", self._base_url)
+        elif self._healthy and not healthy:
+            logger.warning("AAO WebAPI stopped answering at %s", self._base_url)
+        self._healthy = healthy
 
     async def _post(self, body: dict) -> Optional[dict]:
         """POST a JSON body and return the parsed JSON response, or None on failure."""
@@ -102,40 +114,48 @@ class AAOClient:
                 self._base_url, json=body, headers={"Cache-Control": "no-cache"}
             )
             resp.raise_for_status()
-            if not self._healthy:
-                logger.info("AAO WebAPI reachable at %s", self._base_url)
-            self._healthy = True
             # The data-loop endpoint replies with JSON; writes may reply empty.
             if resp.content:
                 try:
-                    return resp.json()
+                    data = resp.json()
                 except ValueError:
                     return {}
+                return data if isinstance(data, dict) else {}
             return {}
         except httpx.HTTPError as exc:
-            if self._healthy:
-                logger.warning("AAO WebAPI request failed (%s): %s", type(exc).__name__, exc)
-            self._healthy = False
+            logger.debug("AAO WebAPI request failed (%s): %s", type(exc).__name__, exc)
             return None
 
-    async def execute(self, action: Action) -> None:
-        """Perform a single write (trigger / script / setvar). Never raises."""
-        await self._post(action_payload(action))
+    async def execute(self, action: Action) -> bool:
+        """Perform a single write (trigger / script / setvar). Never raises.
+
+        Returns False if AAO did not confirm it (after a timeout it may still have run).
+        """
+        ok = await self._post(action_payload(action)) is not None
+        if not ok:
+            logger.warning("AAO did not confirm action: %s", action_payload(action))
+        return ok
 
     async def read(self, ref: str) -> Value:
         """Read a single variable. Returns None if AAO is unreachable / value unknown."""
-        result = await self.read_many([ref])
-        return result.get(ref)
+        result = await self._fetch([ref])
+        return result.get(ref) if result else None
 
     async def read_many(self, refs: list[str]) -> dict[str, Value]:
-        """Read several variables in one request. Duplicate refs are queried once.
+        """Read several variables in one request and update :attr:`healthy`.
 
-        Returns a mapping of the original ref -> value. Missing/unreachable -> ref absent.
+        Duplicate refs are queried once. Returns a mapping of the original ref -> value.
+        Missing/unreachable -> ref absent.
         """
         unique = list(dict.fromkeys(r for r in refs if r))
         if not unique:
             return {}
+        result = await self._fetch(unique)
+        self._set_healthy(result is not None)
+        return result or {}
 
+    async def _fetch(self, unique: list[str]) -> Optional[dict[str, Value]]:
+        """Read distinct refs; None if AAO is unreachable."""
         getvars: list[dict] = []
         getstringvars: list[dict] = []
         wrapped_to_ref: dict[str, str] = {}
@@ -151,7 +171,7 @@ class AAOClient:
         body = {"getvars": getvars, "getstringvars": getstringvars}
         data = await self._post(body)
         if data is None:
-            return {}
+            return None
 
         out: dict[str, Value] = {}
         for key in ("getvars", "getstringvars", "pulllvars", "pullstringlvars"):
@@ -189,14 +209,15 @@ class FakeAAOClient:
     def set_online(self, online: bool) -> None:
         self.online = online
 
-    async def execute(self, action: Action) -> None:
+    async def execute(self, action: Action) -> bool:
         if not self.online:
-            return
+            return False
         self.executed.append(action)
         if action.set_var:
             self.values[f"L:{action.set_var}"] = action.value
         elif action.rpn:
             self._apply_rpn(action.rpn)
+        return True
 
     def _apply_rpn(self, code: str) -> None:
         """Tiny best-effort RPN handler: supports ``<value> (>L:NAME)`` writes."""

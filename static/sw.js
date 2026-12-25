@@ -9,7 +9,7 @@
  */
 "use strict";
 
-const CACHE_VERSION = "aao-touch-v1";
+const CACHE_VERSION = "aao-touch-v8";
 const SHELL = [
   "/",
   "/static/index.html",

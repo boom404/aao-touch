@@ -11,7 +11,9 @@
         ["nav_logo", "beacon",  "strobe",   ".",     "sep_apu",     "apu_master",   "apu_start", "apu_bleed", "apu_n"],
         ["rwy_turn", "land",    "land",     "nose",  "sep_apu",     "pack1",        "pack2",     "y_elec",    "ext_pwr"],
         [".",     ".", ".", ".",     "sep_apu",     "sep_eng", "sep_eng",  "sep_eng",  "sep_eng"],
-        ["wing",        "smoking",       "seatbelt",        ".",     "sep_apu",     "eng_master_1", "eng_mode",  "eng_mode",  "eng_master_2"]
+        ["wing",        "smoking",       "seatbelt",        ".",     "sep_apu",     "eng_master_1", "eng_mode",  "eng_mode",  "eng_master_2"],
+        ["sep_fcu",     "sep_fcu",       "sep_fcu",         "sep_fcu", "sep_fcu",   "sep_fcu",      "sep_fcu",   "sep_fcu",   "sep_fcu"],
+        ["fcu_spd",     "fcu_spd",       "fcu_hdg",         "fcu_hdg", ".",         "fcu_alt",      "fcu_alt",   "fcu_vs",    "fcu_vs"]
       ]
     },
     {
@@ -25,6 +27,11 @@
     }
   ],  
   "widgets": [
+    {"id": "sep_fcu", "type": "separator", "label": "FCU", "orientation": "horizontal", "height": 0.1},
+    {"id": "fcu_spd", "type": "display", "style": "fcu", "label": "SPD", "value_variable": "L:N_FCU_SPEED, Number", "decimals": 0, "dashed_when": "L:B_FCU_SPEED_DASHED, Number", "dot_when": "L:I_FCU_SPEED_MANAGED, Number", "alt": {"when": "L:I_FCU_MACH_MODE, Number", "value_variable": "L:N_FCU_SPEED, Number", "label": "MACH", "format": ".{value}", "pad": 2}},
+    {"id": "fcu_hdg", "type": "display", "style": "fcu", "label": "HDG", "value_variable": "L:N_FCU_HEADING, Number", "decimals": 0, "pad": 3, "dashed_when": "L:B_FCU_HEADING_DASHED, Number", "dot_when": "L:I_FCU_HEADING_MANAGED, Number", "alt": {"when": "L:I_FCU_TRACK_FPA_MODE, Number", "value_variable": "L:N_FCU_HEADING, Number", "label": "TRK"}},
+    {"id": "fcu_alt", "type": "display", "style": "fcu", "label": "ALT", "value_variable": "L:N_FCU_ALTITUDE, Number", "decimals": 0, "pad": 5, "dot_when": "L:I_FCU_ALTITUDE_MANAGED, Number"},
+    {"id": "fcu_vs", "type": "display", "style": "fcu", "label": "V/S", "value_variable": "L:N_FCU_VS, Number", "decimals": 0, "signed": true, "dashed_when": "L:B_FCU_VERTICALSPEED_DASHED, Number", "dashes": "-----", "alt": {"when": "L:I_FCU_TRACK_FPA_MODE, Number", "value_variable": "L:N_FCU_VS, Number", "label": "FPA", "decimals": 1, "scale": 0.001}},
     { "id": "sep_apu", "type": "separator", "label": "APU", "orientation": "vertical", "width": 0.1, "label_up": true },
     { "id": "sep_eng", "type": "separator", "label": "ENGINES", "orientation": "horizontal", "height": 0.1},
     {

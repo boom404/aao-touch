@@ -157,3 +157,13 @@ async def test_fake_client_applies_setvar_and_rpn():
     assert client.values["L:NOSE"] == 2
     await client.execute(Action(rpn="1 (>L:BAT)"))
     assert client.values["L:BAT"] == 1
+
+
+def test_delta_message_carries_every_state_field():
+    """Regression: dashed/dot/alt were in the initial snapshot but missing from deltas."""
+    from src import messages
+    from src.models import WidgetState
+
+    state = WidgetState(value=78, available=True, dashed=True, dot=True, alt=True)
+    msg = messages.widget_states({"fcu_spd": state})
+    assert msg["states"]["fcu_spd"] == state.model_dump()

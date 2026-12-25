@@ -70,6 +70,8 @@ class Poller:
             await self._client.health_check()
             values = {}
         connected = self._client.healthy
+        if state is not self._runtime.state_manager:
+            return  # the profile was swapped while reading; these values are for the old one
 
         result = state.update(values, connected)
 
@@ -78,8 +80,6 @@ class Poller:
             logger.info(msg)
             await self._connections.broadcast(messages.aao_status(connected, msg))
             # Full refresh so every widget reflects the new connectivity.
-            for wid, st in state.snapshot().items():
-                await self._connections.broadcast(messages.widget_state(wid, st))
-        else:
-            for wid, st in result.changes:
-                await self._connections.broadcast(messages.widget_state(wid, st))
+            await self._connections.broadcast(messages.widget_states(state.snapshot()))
+        elif result.changes:
+            await self._connections.broadcast(messages.widget_states(dict(result.changes)))

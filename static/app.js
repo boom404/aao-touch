@@ -15,6 +15,7 @@
   const widgetDefs = new Map();   // id -> public widget definition
   const updaters = new Map();     // id -> function(stateObj)
   const latestStates = new Map(); // id -> last known state object
+  const heldButtons = new Map();  // id -> function() that lets go of a pressed button
   let wsConnected = false;
 
   // ---- DOM refs ----
@@ -67,25 +68,54 @@
   let ws = null;
   let reconnectDelay = 500;
 
+  // A dropped Wi-Fi link does not close the socket, so probe it: if nothing at all has
+  // arrived for two consecutive pings, the connection is dead and stale values must not
+  // keep looking live.
+  const PING_INTERVAL_MS = 5000;
+  const MAX_MISSED_PINGS = 2;
+  let missedPings = 0;
+
   function connect() {
     const proto = location.protocol === "https:" ? "wss" : "ws";
     ws = new WebSocket(`${proto}://${location.host}/ws`);
+    missedPings = 0;
 
     ws.onopen = () => {
       reconnectDelay = 500;
+      missedPings = 0;
       setWsConnected(true);
     };
-    ws.onclose = () => {
-      setWsConnected(false);
-      setTimeout(connect, reconnectDelay);
-      reconnectDelay = Math.min(reconnectDelay * 1.6, 5000);
-    };
+    ws.onclose = onConnectionLost;
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
     ws.onmessage = (ev) => {
+      missedPings = 0;
       let msg;
       try { msg = JSON.parse(ev.data); } catch (_) { return; }
       handleMessage(msg);
     };
+  }
+
+  function onConnectionLost() {
+    setWsConnected(false);
+    setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 1.6, 5000);
+  }
+
+  function checkConnection() {
+    // CLOSED: onclose has already scheduled the reconnect.
+    if (!ws || ws.readyState === WebSocket.CLOSED) return;
+    if (missedPings >= MAX_MISSED_PINGS) {
+      // close() on a dead link can take a minute to fire onclose, so abandon the socket
+      // (handlers detached, or it would reconnect a second time) and move on right away.
+      const dead = ws;
+      ws = null;
+      dead.onopen = dead.onclose = dead.onerror = dead.onmessage = null;
+      try { dead.close(); } catch (_) {}
+      onConnectionLost();
+      return;
+    }
+    missedPings += 1;
+    send({ type: "ping" });
   }
 
   function send(obj) {
@@ -114,12 +144,22 @@
   function handleMessage(msg) {
     switch (msg.type) {
       case "initial_state": return onInitialState(msg);
-      case "widget_state": return onWidgetState(msg);
+      case "widget_states": return onWidgetStates(msg);
       case "aao_status": return setAaoStatus(msg.connected, msg.message);
-      case "error": return console.warn("server error:", msg.code, msg.message);
+      case "error": return onError(msg);
       case "pong": return;
       default: return;
     }
+  }
+
+  function onError(msg) {
+    console.warn("server error:", msg.code, msg.message);
+    if (!msg.widget_id) return;
+    // Flash the button whose press/release did not get through.
+    const node = Array.from(el.grid.children).find((n) => n.dataset.widget === msg.widget_id);
+    if (!node) return;
+    node.classList.add("failed");
+    setTimeout(() => node.classList.remove("failed"), 1500);
   }
 
   function onInitialState(msg) {
@@ -140,15 +180,17 @@
     showPage(wanted);
   }
 
-  function onWidgetState(msg) {
-    const state = {
-      value: msg.value, values: msg.values, active: msg.active, available: msg.available,
-      disabled: msg.disabled, state_index: msg.state_index,
-      state_label: msg.state_label, state_style: msg.state_style,
-    };
-    latestStates.set(msg.widget_id, state);
-    const fn = updaters.get(msg.widget_id);
-    if (fn) fn(state);
+  function onWidgetStates(msg) {
+    for (const [id, state] of Object.entries(msg.states)) {
+      latestStates.set(id, state);
+      const fn = updaters.get(id);
+      if (fn) fn(state);
+    }
+  }
+
+  // A button that is removed from the page or hidden while held never gets a pointerup.
+  function releaseHeldButtons() {
+    for (const letGo of Array.from(heldButtons.values())) letGo();
   }
 
   // ------------------------------------------------------------------
@@ -179,6 +221,7 @@
   function showPage(pageId) {
     const page = pages.find((p) => p.id === pageId);
     if (!page) return;
+    releaseHeldButtons();
     activePageId = pageId;
     el.tabs.querySelectorAll(".tab").forEach((t) =>
       t.classList.toggle("active", t.dataset.page === pageId)
@@ -197,6 +240,7 @@
     for (const def of page.widgets) {
       widgetDefs.set(def.id, def);
       const node = buildWidget(def);
+      node.dataset.widget = def.id;
       node.style.gridColumn = `${def.col} / span ${def.col_span}`;
       node.style.gridRow = `${def.row} / span ${def.row_span}`;
       el.grid.appendChild(node);
@@ -261,8 +305,8 @@
       t.className = "widget-label-text sep-label" + (def.label_up ? " up" : "");
       t.textContent = def.label;
       d.appendChild(t);
+      addLine(); // second half; an unlabelled separator is one unbroken line
     }
-    addLine();
     return d;
   }
 
@@ -312,7 +356,8 @@
   // ---- Button ----
   function buildButton(def) {
     const d = document.createElement("div");
-    d.className = "widget widget-button inactive ws-down";
+    // Dim only while there is really no connection; setWsConnected toggles it later.
+    d.className = "widget widget-button inactive" + (wsConnected ? "" : " ws-down");
     const title = document.createElement("div");
     title.className = "btn-title";
     title.textContent = def.label || "";
@@ -333,14 +378,18 @@
       d.classList.add("pressed");
       clickFeedback();
       try { d.setPointerCapture(e.pointerId); } catch (_) {}
+      heldButtons.set(def.id, letGo);
       send({ type: "press", widget_id: def.id });
     });
 
-    const release = (e) => {
-      if (activePointer === null || e.pointerId !== activePointer) return;
+    const letGo = () => {
       activePointer = null;
+      heldButtons.delete(def.id);
       d.classList.remove("pressed");
       send({ type: "release", widget_id: def.id });
+    };
+    const release = (e) => {
+      if (activePointer !== null && e.pointerId === activePointer) letGo();
     };
     d.addEventListener("pointerup", (e) => { e.preventDefault(); release(e); });
     d.addEventListener("pointercancel", (e) => release(e));
@@ -385,6 +434,7 @@
   function buildDisplay(def) {
     const d = document.createElement("div");
     d.className = "widget widget-display unavailable";
+    if (def.style) d.classList.add(`style-${def.style}`);
     const title = document.createElement("div");
     title.className = "widget-label-text";
     title.textContent = def.label || "";
@@ -397,13 +447,25 @@
     updaters.set(def.id, (state) => {
       // Optional dynamic label (e.g. IAS <-> GS via a display `alt` source).
       title.textContent = state.state_label != null ? state.state_label : (def.label || "");
+      d.classList.toggle("dot-on", !!(state.available && state.dot));
       if (!state.available || state.value === null || state.value === undefined) {
         d.classList.add("unavailable");
         value.textContent = "---";
         return;
       }
       d.classList.remove("unavailable");
-      value.textContent = formatDisplay(def, state.value);
+      const view = state.alt && def.alt ? { ...def, ...def.alt } : def;
+      if (state.dashed) {
+        // Drawn bars instead of "-" glyphs: their height varies with the device font,
+        // which would put them out of line with the managed dot.
+        value.replaceChildren(...Array.from(def.dashes, () => {
+          const bar = document.createElement("span");
+          bar.className = "dash";
+          return bar;
+        }));
+      } else {
+        value.textContent = formatDisplay(view, state.value);
+      }
     });
     return d;
   }
@@ -451,13 +513,21 @@
 
   function formatDisplay(def, raw) {
     let v = raw;
-    if (typeof raw === "number" && def.decimals != null) v = raw.toFixed(def.decimals);
+    if (typeof raw === "number") {
+      const n = raw * (def.scale != null ? def.scale : 1);
+      v = def.decimals != null ? n.toFixed(def.decimals) : n;
+      if (def.pad) {
+        const [int, frac] = String(Math.abs(Number(v))).split(".");
+        v = (n < 0 ? "-" : "") + int.padStart(def.pad, "0") + (frac ? "." + frac : "");
+      }
+      if (def.signed && n > 0) v = "+" + v;
+    }
     const fmt = def.format || "{value}";
     return fmt.replace("{value}", v).replace("{unit}", def.unit || "").trim();
   }
 
   // ---- Gauge (SVG) ----
-  const G = { cx: 100, cy: 100, r: 78, start: 135, end: 405 }; // 270° sweep
+  const G = { cx: 100, cy: 100, r: 78, start: 225, end: 495 }; // 270° sweep, 0° = up, open at the bottom
 
   function polar(cx, cy, r, angleDeg) {
     const a = ((angleDeg - 90) * Math.PI) / 180;
@@ -507,12 +577,12 @@
     svg.appendChild(needle);
     svg.appendChild(mk("circle", { cx: G.cx, cy: G.cy, r: 6 }, "gauge-hub"));
 
-    svg.appendChild(mk("text", { x: G.cx, y: 38, "text-anchor": "middle", "font-size": 15 }, "gauge-title-text"))
+    svg.appendChild(mk("text", { x: G.cx, y: 54, "text-anchor": "middle", "font-size": 15 }, "gauge-title-text"))
       .textContent = def.label || "";
-    const valueText = mk("text", { x: G.cx, y: 150, "text-anchor": "middle", "font-size": 34 }, "gauge-value-text");
+    const valueText = mk("text", { x: G.cx, y: 162, "text-anchor": "middle", "font-size": 34 }, "gauge-value-text");
     valueText.textContent = "---";
     svg.appendChild(valueText);
-    svg.appendChild(mk("text", { x: G.cx, y: 172, "text-anchor": "middle", "font-size": 14 }, "gauge-unit-text"))
+    svg.appendChild(mk("text", { x: G.cx, y: 182, "text-anchor": "middle", "font-size": 14 }, "gauge-unit-text"))
       .textContent = def.unit || "";
 
     const minPt = polar(G.cx, G.cy, G.r + 12, G.start);
@@ -571,9 +641,11 @@
     }
   }
   document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") releaseHeldButtons();
     if (document.visibilityState === "visible" && wakeLock === null) acquireWakeLock();
   });
   acquireWakeLock();
 
   connect();
+  setInterval(checkConnection, PING_INTERVAL_MS);
 })();

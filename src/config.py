@@ -33,9 +33,14 @@ def _read_json(path: Path) -> dict:
         raise ConfigError(f"configuration file not found: {path}")
     try:
         with path.open("r", encoding="utf-8") as fh:
-            return json.load(fh)
-    except json.JSONDecodeError as exc:
+            data = json.load(fh)
+    except OSError as exc:  # e.g. briefly locked by an editor while saving
+        raise ConfigError(f"cannot read {path}: {exc}") from exc
+    except ValueError as exc:  # malformed JSON or not UTF-8
         raise ConfigError(f"invalid JSON in {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ConfigError(f"invalid JSON in {path}: top level must be an object")
+    return data
 
 
 def load_settings(path: Path = SETTINGS_FILE) -> Settings:
@@ -170,7 +175,11 @@ def load_aircraft(aircraft_id: str, directory: Path = AIRCRAFT_DIR) -> Aircraft:
     """Load and validate a single aircraft profile by id."""
     path = directory / f"{aircraft_id}.json"
     data = _read_json(path)
-    _expand_layouts(data, path)
+    try:
+        _expand_layouts(data, path)
+    except (TypeError, AttributeError, ValueError) as exc:
+        # Valid JSON of the wrong shape (e.g. a list where an id is expected).
+        raise ConfigError(f"malformed layout in {path}: {exc}") from exc
     try:
         aircraft = Aircraft(**data)
     except ValidationError as exc:

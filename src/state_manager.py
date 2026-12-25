@@ -74,9 +74,13 @@ class StateManager:
 
     @staticmethod
     def _widget_refs(widget: Widget) -> list[str]:
-        """Every read reference a widget needs (a display with ``alt`` needs three)."""
-        if isinstance(widget, DisplayWidget) and widget.alt:
-            return [widget.value_variable, widget.alt.when, widget.alt.value_variable]
+        """Every read reference a widget needs (displays may need several)."""
+        if isinstance(widget, DisplayWidget):
+            refs = [widget.value_variable]
+            if widget.alt:
+                refs += [widget.alt.when, widget.alt.value_variable]
+            refs += [r for r in (widget.dashed_when, widget.dot_when) if r]
+            return refs
         if isinstance(widget, MultilineWidget):
             return [r.value_variable for r in widget.rows]
         ref = StateManager._read_ref(widget)
@@ -121,13 +125,17 @@ class StateManager:
 
         if isinstance(widget, DisplayWidget):
             label_override: Optional[str] = None
-            if widget.alt and _truthy(self._values.get(widget.alt.when)):
+            use_alt = bool(widget.alt) and _truthy(self._values.get(widget.alt.when))
+            if use_alt:
                 value = self._values.get(widget.alt.value_variable)
                 label_override = widget.alt.label
             else:
                 value = self._values.get(widget.value_variable)
             return WidgetState(
-                value=value, active=None, available=available, state_label=label_override
+                value=value, active=None, available=available, state_label=label_override,
+                dashed=bool(widget.dashed_when) and _truthy(self._values.get(widget.dashed_when)),
+                dot=bool(widget.dot_when) and _truthy(self._values.get(widget.dot_when)),
+                alt=use_alt,
             )
 
         if isinstance(widget, MultilineWidget):
@@ -163,6 +171,9 @@ class StateManager:
             or old.active != new.active
             or old.disabled != new.disabled
             or old.state_index != new.state_index
+            or old.dashed != new.dashed
+            or old.dot != new.dot
+            or old.alt != new.alt
         ):
             return True
         # Multiline widgets compare their per-row value lists (same tolerance rules).
