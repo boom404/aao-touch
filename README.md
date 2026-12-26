@@ -47,6 +47,7 @@ To run it fullscreen like an app and keep the display on, see [Tablet setup](doc
 |---|---|
 | Fenix A320 | MAIN, N1 / SPD |
 | iFly 737 MAX 8 | LIGHTS, N1 / SPD, OVHD |
+| iniBuilds A350 | MAIN, AP, ENG, ADIRS, COM |
 | PMDG 777 | LIGHTS, APU |
 
 ## AAO scripts
@@ -63,6 +64,7 @@ All scripts are in the group `aao_touch`, so they do not get in the way of your 
 ## Documentation
 
 - [Tablet setup](docs/tablet-setup.md): fullscreen app, HTTPS and keeping the display on
+- [Start with the simulator](docs/autostart.md): launch AAO-Touch automatically through `exe.xml`
 - [Configuration](docs/configuration.md): settings and automatic aircraft switching
 - [Aircraft profiles](docs/profiles.md): change a panel or build your own
 - [Troubleshooting](docs/troubleshooting.md): when something does not connect or respond

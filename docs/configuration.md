@@ -6,16 +6,20 @@ Everything you can change is in the `config` folder:
 config/
 ├── settings.json          server settings
 ├── settings.local.json    your own settings (optional, you create it)
+├── aao/
+│   └── aao_touch_scripts.xml    button scripts to import into AAO
 └── aircraft/              one profile per aircraft
     ├── b777.json
     ├── b777.local.json    your own version of a profile (optional, you create it)
     ├── fenix_a320.json
-    └── ifly_b38m.json
+    ├── ifly_b38m.json
+    └── ini_a350.json
 ```
 
 This page covers `settings.json` and automatic switching. What goes into a profile is described in
 [Aircraft profiles](profiles.md), including how to
 [change an included one](profiles.md#change-an-included-profile) without losing it in an update.
+How to import the scripts in `aao` is described under [AAO scripts](../README.md#aao-scripts).
 
 ## Settings
 
