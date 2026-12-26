@@ -8,12 +8,14 @@ config/
 ├── settings.local.json    your own settings (optional, you create it)
 └── aircraft/              one profile per aircraft
     ├── b777.json
+    ├── b777.local.json    your own version of a profile (optional, you create it)
     ├── fenix_a320.json
     └── ifly_b38m.json
 ```
 
 This page covers `settings.json` and automatic switching. What goes into a profile is described in
-[Aircraft profiles](profiles.md).
+[Aircraft profiles](profiles.md), including how to
+[change an included one](profiles.md#change-an-included-profile) without losing it in an update.
 
 ## Settings
 

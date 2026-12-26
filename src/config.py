@@ -23,6 +23,7 @@ CONFIG_DIR = Path(__file__).resolve().parent.parent / "config"
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
 LOCAL_SETTINGS_NAME = "settings.local.json"  # personal overrides, ignored by git
 AIRCRAFT_DIR = CONFIG_DIR / "aircraft"
+LOCAL_PROFILE_SUFFIX = ".local.json"  # personal profiles, ignored by git
 
 
 class ConfigError(RuntimeError):
@@ -180,9 +181,18 @@ def _expand_layouts(data: dict, path: Path) -> None:
             grid.setdefault("row_heights", row_heights)
 
 
+def profile_path(aircraft_id: str, directory: Path = AIRCRAFT_DIR) -> Path:
+    """Return the file a profile is read from.
+
+    ``<id>.local.json`` replaces ``<id>.json`` completely; the two are never merged.
+    """
+    local = directory / f"{aircraft_id}{LOCAL_PROFILE_SUFFIX}"
+    return local if local.exists() else directory / f"{aircraft_id}.json"
+
+
 def load_aircraft(aircraft_id: str, directory: Path = AIRCRAFT_DIR) -> Aircraft:
     """Load and validate a single aircraft profile by id."""
-    path = directory / f"{aircraft_id}.json"
+    path = profile_path(aircraft_id, directory)
     data = _read_json(path)
     try:
         _expand_layouts(data, path)
@@ -200,17 +210,23 @@ def load_aircraft(aircraft_id: str, directory: Path = AIRCRAFT_DIR) -> Aircraft:
         )
     n_widgets = sum(len(p.widgets) for p in aircraft.pages)
     logger.info(
-        "Loaded aircraft '%s' (%s): %d page(s), %d widget(s)",
-        aircraft.id, aircraft.name, len(aircraft.pages), n_widgets,
+        "Loaded aircraft '%s' (%s) from %s: %d page(s), %d widget(s)",
+        aircraft.id, aircraft.name, path.name, len(aircraft.pages), n_widgets,
     )
     return aircraft
 
 
 def list_aircraft_ids(directory: Path = AIRCRAFT_DIR) -> list[str]:
-    """Return the ids of all aircraft profiles found on disk (sorted)."""
+    """Return the ids of all aircraft profiles found on disk (sorted).
+
+    A profile and its ``.local.json`` replacement share one id.
+    """
     if not directory.exists():
         return []
-    return sorted(p.stem for p in directory.glob("*.json"))
+    return sorted({
+        p.name.removesuffix(LOCAL_PROFILE_SUFFIX).removesuffix(".json")
+        for p in directory.glob("*.json")
+    })
 
 
 def load_all_aircraft(directory: Path = AIRCRAFT_DIR) -> dict[str, Aircraft]:

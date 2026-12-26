@@ -34,6 +34,8 @@ def test_scripts_are_well_formed():
 def test_profiles_and_scripts_match():
     called = set()
     for path in (ROOT / "config" / "aircraft").glob("*.json"):
+        if path.name.endswith(".local.json"):  # personal profile, not part of the repository
+            continue
         events = re.findall(r'"event"\s*:\s*"([^"]*)"', path.read_text(encoding="utf-8"))
         names = {e for e in events if "-" in e}  # without "-" it is a simulator event
         assert all(e.startswith(f"{GROUP}-{path.stem}_") for e in names), path.name

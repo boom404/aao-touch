@@ -3,6 +3,7 @@
 A profile describes the panel of one aircraft: which buttons and displays exist, what they do and
 where they sit. Each profile is a JSON file in `config/aircraft/`.
 
+- [Change an included profile](#change-an-included-profile)
 - [A small example](#a-small-example)
 - [Layout](#layout)
 - [Button actions](#button-actions)
@@ -13,6 +14,19 @@ where they sit. Each profile is a JSON file in `config/aircraft/`.
 **Tip:** keep the panel open while you edit. The profile currently shown is reloaded as soon as you
 save, and the open page stays open. If the file contains a mistake, the last working version stays
 and the `start.bat` window tells you what is wrong.
+
+## Change an included profile
+
+Do not edit the included files, an update can overwrite them. Work on a copy:
+
+1. Copy the profile and add `.local` to the name, for example `b777.json` to `b777.local.json`.
+2. Change the copy. Leave its `id` as it is.
+
+AAO-Touch now uses your copy instead of the included profile, also for automatic switching. Git
+ignores the file, so updates do not touch it. Delete it to return to the included profile.
+
+Your copy replaces the whole profile. Improvements to the included one do not appear in it, so
+compare the two after an update.
 
 ## A small example
 

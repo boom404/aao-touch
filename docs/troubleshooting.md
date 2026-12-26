@@ -48,6 +48,7 @@ unit are spelled correctly.
 ## My profile change does not show up
 
 - Only the profile currently shown is reloaded.
+- If there is a `.local.json` file for the aircraft, only that one is used.
 - If the file contains a mistake, the last working version stays. The `start.bat` window explains
   what is wrong.
 

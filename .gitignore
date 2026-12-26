@@ -5,4 +5,5 @@ __pycache__/
 
 # local config
 config/settings.local.json
+config/aircraft/*.local.json
 .env

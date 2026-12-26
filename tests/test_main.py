@@ -108,6 +108,35 @@ async def test_watcher_survives_bad_profile(tmp_path, monkeypatch, aircraft_dict
     await watcher
 
 
+async def test_watcher_follows_local_profile(tmp_path, monkeypatch, aircraft_dict):
+    async def until_name(name):
+        async with asyncio.timeout(5):
+            while runtime.aircraft.name != name:
+                await asyncio.sleep(0.005)
+
+    monkeypatch.setattr(main, "AIRCRAFT_DIR", tmp_path)
+    monkeypatch.setattr(main, "CONFIG_WATCH_INTERVAL_S", 0.01)
+    monkeypatch.setattr(main, "load_aircraft", lambda i: config.load_aircraft(i, tmp_path))
+
+    bundled = aircraft_dict["name"]
+    (tmp_path / "test_ac.json").write_text(json.dumps(aircraft_dict), encoding="utf-8")
+    runtime = main.Runtime(Settings(active_aircraft="test_ac"), FakeAAOClient())
+    runtime.load()
+    stop = asyncio.Event()
+    watcher = asyncio.create_task(main._watch_active_profile(runtime, ConnectionManager(), stop))
+    await asyncio.sleep(0.1)  # let it record the baseline
+
+    draft = tmp_path / "draft"
+    draft.write_text(json.dumps({**aircraft_dict, "name": "Mine"}), encoding="utf-8")
+    local = draft.rename(tmp_path / "test_ac.local.json")
+    await until_name("Mine")
+    local.unlink()
+    await until_name(bundled)
+
+    stop.set()
+    await watcher
+
+
 def test_malformed_layout_is_a_config_error(tmp_path):
     (tmp_path / "x.json").write_text(
         json.dumps({"id": "x", "name": "x", "pages": [{"id": "p", "label": "p", "layout": [[["a"]]]}]})

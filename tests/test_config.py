@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from src.config import ConfigError, _expand_layouts, load_aircraft, load_settings
+from src.config import ConfigError, _expand_layouts, list_aircraft_ids, load_aircraft, load_settings
 from src.models import Aircraft, Settings
 
 from conftest import valid_aircraft_dict, valid_settings_dict
@@ -63,6 +63,22 @@ def test_load_valid_aircraft(tmp_path):
     assert isinstance(aircraft, Aircraft)
     assert len(aircraft.pages) == 1
     assert "btn_bin" in aircraft.widget_index()
+
+
+def test_local_profile_replaces_the_bundled_one(tmp_path):
+    bundled = valid_aircraft_dict()
+    (tmp_path / "test_ac.json").write_text(json.dumps(bundled), encoding="utf-8")
+    local = tmp_path / "test_ac.local.json"
+    local.write_text(json.dumps({**bundled, "name": "Mine"}), encoding="utf-8")
+    (tmp_path / "own.local.json").write_text(json.dumps({**bundled, "id": "own"}), encoding="utf-8")
+
+    assert list_aircraft_ids(tmp_path) == ["own", "test_ac"]
+    assert load_aircraft("test_ac", tmp_path).name == "Mine"
+    assert load_aircraft("own", tmp_path).id == "own"
+
+    local.write_text("{ not json", encoding="utf-8")
+    with pytest.raises(ConfigError, match="test_ac.local.json"):  # no silent fallback
+        load_aircraft("test_ac", tmp_path)
 
 
 def test_missing_file_raises(tmp_path):

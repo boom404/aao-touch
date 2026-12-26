@@ -9,6 +9,7 @@ client (useful for developing the frontend without a running simulator).
 
 The active aircraft profile is hot-reloaded: editing ``config/aircraft/<active>.json`` while
 the server runs re-validates the file and pushes the new layout to every connected tablet.
+A ``<active>.local.json`` next to it takes precedence, also when added or removed meanwhile.
 Invalid edits are ignored (a warning is logged) so a half-saved file never crashes the server.
 """
 
@@ -37,6 +38,7 @@ from .config import (
     list_aircraft_ids,
     load_aircraft,
     load_settings,
+    profile_path,
 )
 from .connection_manager import ConnectionManager
 from .models import (
@@ -116,12 +118,14 @@ async def _watch_active_profile(
 ) -> None:
     """Reload the active aircraft profile when its JSON file changes on disk.
 
+    Adding or removing its ``.local.json`` replacement counts as a change too.
+
     The active aircraft may change underneath us (autoswitch), so the watched file is
-    re-derived from the current settings each cycle and its baseline mtime re-armed when
+    re-derived from the current settings each cycle and its baseline stamp re-armed when
     the active profile changes.
     """
     watched_id: str | None = None
-    last_mtime: float | None = None
+    last_stamp: tuple[Path, float] | None = None  # file and its mtime
 
     while not stop.is_set():
         try:
@@ -131,34 +135,33 @@ async def _watch_active_profile(
             pass
 
         active_id = runtime.settings.active_aircraft
-        path = AIRCRAFT_DIR / f"{active_id}.json"
+        path = profile_path(active_id, AIRCRAFT_DIR)
+        try:
+            stamp = (path, path.stat().st_mtime)
+        except OSError:
+            stamp = None
         if active_id != watched_id:
             # Autoswitch (or first cycle) changed the active profile: re-arm the baseline
             # against the new file so we only react to *its* subsequent edits.
             watched_id = active_id
-            try:
-                last_mtime = path.stat().st_mtime
-            except OSError:
-                last_mtime = None
+            last_stamp = stamp
             continue
 
-        try:
-            mtime = path.stat().st_mtime
-        except OSError:
+        if stamp is None:
             continue
-        if last_mtime is None:
-            last_mtime = mtime
+        if last_stamp is None:
+            last_stamp = stamp
             continue
-        if mtime == last_mtime:
+        if stamp == last_stamp:
             continue
-        last_mtime = mtime
+        last_stamp = stamp
 
         try:
             runtime.load(keep_page=runtime.active_page)
         except ConfigError as exc:
             logger.warning("Live-reload skipped — invalid profile:\n%s", exc)
             if isinstance(exc.__cause__, OSError):
-                last_mtime = -1.0  # file was locked, not wrong: retry on the next cycle
+                last_stamp = (path, -1.0)  # file was locked, not wrong: retry on the next cycle
             continue
         except Exception:  # noqa: BLE001 - a bad profile must never end the watcher
             logger.exception("Live-reload failed")
