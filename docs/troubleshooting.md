@@ -32,6 +32,8 @@ and between the **PC and AAO** (*AAO ok*). It tells you where to look. The windo
 ## A button does nothing
 
 - **It flashes red:** the command did not reach AAO.
+- **No button works in an included profile:** the [AAO scripts](../README.md#aao-scripts) are not
+  imported yet.
 - **Nothing happens in the aircraft:** the script or variable name in the profile is probably
   wrong, or the script does not exist in your AAO. Compare it under *Scripting → Manage RPN
   scripts*.

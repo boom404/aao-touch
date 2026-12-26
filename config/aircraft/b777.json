@@ -12,27 +12,27 @@
     { "id": "sep_int", "type": "separator", "label": "SIGNS", "orientation": "vertical", "width": 0.12, "label_up": true },
 
     { "id": "beacon", "type": "button", "label": "BEACON",
-      "press_action": { "event": "B777 OVHD-Beacon Light Toggle" },
+      "press_action": { "event": "aao_touch-b777_beacon" },
       "state": { "variable": "S:(L:switch_114_a, Number) 0 > if{ 1 } els{ 0 }", "active_when": 1 } },
 
     { "id": "strobe", "type": "button", "label": "STROBE",
-      "press_action": { "event": "B777 OVHD-Strobe Light Toggle" },
+      "press_action": { "event": "aao_touch-b777_strobe" },
       "state": { "variable": "S:(L:switch_122_a, Number) 0 > if{ 1 } els{ 0 }", "active_when": 1 } },
 
     { "id": "wing", "type": "button", "label": "WING",
-      "press_action": { "event": "B777 OVHD-Wing Light Toggle" },
+      "press_action": { "event": "aao_touch-b777_wing" },
       "state": { "variable": "S:(L:switch_117_a, Number) 0 > if{ 1 } els{ 0 }", "active_when": 1 } },
 
     { "id": "rwyturn", "type": "button", "label": "RWY TURN",
-      "press_action": { "event": "B777 OVHD-Runway Turnoff Toggle" },
+      "press_action": { "event": "aao_touch-b777_rwy_turnoff" },
       "state": { "variable": "S:(L:switch_119_a, Number) 0 > if{ 1 } els{ 0 }", "active_when": 1 } },
 
     { "id": "landing", "type": "button", "label": "LANDING",
-      "press_action": { "event": "B777 OVHD-Landing Lights Toggle" },
+      "press_action": { "event": "aao_touch-b777_landing" },
       "state": { "variable": "S:(L:switch_22_a, Number) 0 > if{ 1 } els{ 0 }", "active_when": 1 } },
 
     { "id": "taxi", "type": "button", "label": "TAXI",
-      "press_action": { "event": "B777 OVHD-Taxi Light Toggle" },
+      "press_action": { "event": "aao_touch-b777_taxi" },
       "state": { "variable": "S:(L:switch_121_a, Number) 0 > if{ 1 } els{ 0 }", "active_when": 1 } },
 
     { "id": "belts", "type": "button", "label": "SEAT BELT",

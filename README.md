@@ -23,10 +23,11 @@ Deck, no cloud, no subscription.
 ## Get started
 
 1. Download or clone this repository.
-2. Start the simulator and AAO.
-3. Double-click **`start.bat`**. The first start takes a little longer because it installs what it
+2. Import the button scripts into AAO, see [AAO scripts](#aao-scripts).
+3. Start the simulator and AAO.
+4. Double-click **`start.bat`**. The first start takes a little longer because it installs what it
    needs.
-4. Open <http://localhost:8000> on the PC. **online** and **AAO ok** in the top right corner mean
+5. Open <http://localhost:8000> on the PC. **online** and **AAO ok** in the top right corner mean
    that everything is connected.
 
 ## Open it on your tablet
@@ -48,9 +49,16 @@ To run it fullscreen like an app and keep the display on, see [Tablet setup](doc
 | iFly 737 MAX 8 | LIGHTS, N1 / SPD, OVHD |
 | PMDG 777 | LIGHTS, APU |
 
-Many buttons call AAO scripts, for example those in the group `FENIX_A3XX`. The scripts are **not
-part of this repository**. If they are missing in your AAO, or have other names, the button does
-nothing until you [adjust the profile](docs/profiles.md#button-actions).
+## AAO scripts
+
+The buttons call scripts that have to exist in your AAO. They are included in
+[`config/aao/aao_touch_scripts.xml`](config/aao/aao_touch_scripts.xml). Import them once, and again when an
+update changes the file:
+
+1. Start AAO **without the simulator**. AAO cannot import while it is connected.
+2. Open *Scripting → Import scripts* and choose `config/aao/aao_touch_scripts.xml`.
+
+All scripts are in the group `aao_touch`, so they do not get in the way of your own.
 
 ## Documentation
 

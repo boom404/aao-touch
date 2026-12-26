@@ -44,12 +44,12 @@
 
     {
       "id": "beacon", "type": "button", "label": "BEACON",
-      "press_action": { "event": "iFly737MAX-EXT LT BCN Light L TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_beacon" },
       "state": { "variable": "L:VC_Beacon_Light_SW_VAL, Number", "active_when": 10 }
     },
     {
       "id": "navstrb", "type": "button", "label": "NAV/STRB",
-      "press_action": { "event": "iFly737MAX-EXT LT Position Light TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_position" },
       "state": {
         "variable": "L:VC_Position_Light_SW_VAL, Number",
         "states": [
@@ -61,12 +61,12 @@
     },
     {
       "id": "taxi", "type": "button", "label": "TAXI",
-      "press_action": { "event": "iFly737MAX-EXT LT Taxi Light L TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_taxi" },
       "state": { "variable": "L:VC_Taxi_Light_SW_VAL, Number", "active_when": 10 }
     },
     {
       "id": "landing", "type": "button", "label": "LANDING",
-      "press_action": { "event": "iFly737MAX-EXT LT Landing Light Both TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_landing" },
       "state": {
         "variable": "L:VC_Landing_Light_1_SW_VAL, Number",
         "states": [
@@ -78,18 +78,18 @@
     },
     {
       "id": "rwyturn", "type": "button", "label": "RWY TURN",
-      "press_action": { "event": "iFly737MAX-EXT LT RWY Light Both TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_rwy_turnoff" },
       "state": { "variable": "L:VC_Runway_Turnoff_Light_L_SW_VAL, Number", "active_when": 10 }
     },
     {
       "id": "wing", "type": "button", "label": "WING",
-      "press_action": { "event": "iFly737MAX-EXT LT Wing Light L TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_wing" },
       "state": { "variable": "L:VC_Wing_Light_SW_VAL, Number", "active_when": 10 }
     },
 
     {
       "id": "belts", "type": "button", "label": "SEAT BELT",
-      "press_action": { "event": "iFly737MAX-MISC No Belt TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_seatbelt" },
       "state": {
         "variable": "L:VC_Fasten_Belts_SW_VAL, Number",
         "states": [
@@ -101,7 +101,7 @@
     },
     {
       "id": "smoking", "type": "button", "label": "SMOKING",
-      "press_action": { "event": "iFly737MAX-MISC No Smoking TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_smoking" },
       "state": {
         "variable": "L:VC_No_Smoking_SW_VAL, Number",
         "states": [
@@ -113,7 +113,7 @@
     },
     {
       "id": "emer", "type": "button", "label": "EMER EXIT",
-      "press_action": { "event": "iFly737MAX-INT LT Emer Exit TOGGLE" },
+      "press_action": { "event": "aao_touch-ifly_b38m_emer_exit" },
       "state": {
         "variable": "L:VC_Emergency_Light_SW_VAL, Number",
         "states": [
@@ -182,13 +182,13 @@
     { "id": "ov_h_elec", "type": "separator", "label": "ELECTRICAL",  "orientation": "horizontal", "height": 0.5 },
     { "id": "ov_h_air",  "type": "separator", "label": "AIR / BLEED", "orientation": "horizontal", "height": 0.5 },
 
-    { "id": "ov_f1aft",  "type": "button", "label": "1 AFT",  "press_action": { "event": "iFly737MAX-FUEL 1 AFT TOGGLE" } },
-    { "id": "ov_f1fwd",  "type": "button", "label": "1 FWD",  "press_action": { "event": "iFly737MAX-FUEL 1 FWD TOGGLE" } },
-    { "id": "ov_fctrl",  "type": "button", "label": "CTR L",  "press_action": { "event": "iFly737MAX-FUEL CTR L TOGGLE" } },
-    { "id": "ov_fxfeed", "type": "button", "label": "XFEED",  "press_action": { "event": "iFly737MAX-FUEL Crossfeed TOGGLE" } },
-    { "id": "ov_fctrr",  "type": "button", "label": "CTR R",  "press_action": { "event": "iFly737MAX-FUEL CTR R TOGGLE" } },
-    { "id": "ov_f2fwd",  "type": "button", "label": "2 FWD",  "press_action": { "event": "iFly737MAX-FUEL 2 FWD TOGGLE" } },
-    { "id": "ov_f2aft",  "type": "button", "label": "2 AFT",  "press_action": { "event": "iFly737MAX-FUEL 2 AFT TOGGLE" } },
+    { "id": "ov_f1aft",  "type": "button", "label": "1 AFT",  "press_action": { "event": "aao_touch-ifly_b38m_fuel_1_aft" } },
+    { "id": "ov_f1fwd",  "type": "button", "label": "1 FWD",  "press_action": { "event": "aao_touch-ifly_b38m_fuel_1_fwd" } },
+    { "id": "ov_fctrl",  "type": "button", "label": "CTR L",  "press_action": { "event": "aao_touch-ifly_b38m_fuel_ctr_l" } },
+    { "id": "ov_fxfeed", "type": "button", "label": "XFEED",  "press_action": { "event": "aao_touch-ifly_b38m_fuel_crossfeed" } },
+    { "id": "ov_fctrr",  "type": "button", "label": "CTR R",  "press_action": { "event": "aao_touch-ifly_b38m_fuel_ctr_r" } },
+    { "id": "ov_f2fwd",  "type": "button", "label": "2 FWD",  "press_action": { "event": "aao_touch-ifly_b38m_fuel_2_fwd" } },
+    { "id": "ov_f2aft",  "type": "button", "label": "2 AFT",  "press_action": { "event": "aao_touch-ifly_b38m_fuel_2_aft" } },
 
     { "id": "ov_grdpwr",   "type": "button", "label": "GRD PWR",   "press_action": { "rpn": "0" } },
     { "id": "ov_bustrans", "type": "button", "label": "BUS TRANS", "press_action": { "rpn": "0" } },
@@ -206,16 +206,16 @@
     { "id": "ov_recircl", "type": "button", "label": "RECIRC L",    "press_action": { "rpn": "0" } },
     { "id": "ov_recircr", "type": "button", "label": "RECIRC R",    "press_action": { "rpn": "0" } },
     { "id": "ov_isol",    "type": "button", "label": "ISOL VALVE",  "press_action": { "rpn": "0" } },
-    { "id": "ov_packl",   "type": "button", "label": "PACK L",  "press_action": { "event": "iFly737MAX-BLEED L Pack TOGGLE" } },
-    { "id": "ov_packr",   "type": "button", "label": "PACK R",  "press_action": { "event": "iFly737MAX-BLEED R Pack TOGGLE" } },
+    { "id": "ov_packl",   "type": "button", "label": "PACK L",  "press_action": { "event": "aao_touch-ifly_b38m_pack_l" } },
+    { "id": "ov_packr",   "type": "button", "label": "PACK R",  "press_action": { "event": "aao_touch-ifly_b38m_pack_r" } },
     { "id": "ov_ovht",    "type": "button", "label": "OVHT TEST",   "press_action": { "rpn": "0" } },
     { "id": "ov_duct",    "type": "button", "label": "DUCT PRESS",  "press_action": { "rpn": "0" } },
 
-    { "id": "ov_wail",   "type": "button", "label": "WING A/ICE",  "press_action": { "event": "iFly737MAX-AICE Wing TOGGLE" } },
-    { "id": "ov_wair",   "type": "button", "label": "WING A/ICE",  "press_action": { "event": "iFly737MAX-AICE Wing TOGGLE" } },
-    { "id": "ov_eng1bl", "type": "button", "label": "ENG 1 BLEED", "press_action": { "event": "iFly737MAX-BLEED Eng 1 Bleed TOGGLE" } },
-    { "id": "ov_apubl",  "type": "button", "label": "APU BLEED",   "press_action": { "event": "iFly737MAX-BLEED APU Bleed TOGGLE" } },
-    { "id": "ov_eng2bl", "type": "button", "label": "ENG 2 BLEED", "press_action": { "event": "iFly737MAX-BLEED Eng 2 Bleed TOGGLE" } },
+    { "id": "ov_wail",   "type": "button", "label": "WING A/ICE",  "press_action": { "event": "aao_touch-ifly_b38m_wing_anti_ice" } },
+    { "id": "ov_wair",   "type": "button", "label": "WING A/ICE",  "press_action": { "event": "aao_touch-ifly_b38m_wing_anti_ice" } },
+    { "id": "ov_eng1bl", "type": "button", "label": "ENG 1 BLEED", "press_action": { "event": "aao_touch-ifly_b38m_bleed_eng_1" } },
+    { "id": "ov_apubl",  "type": "button", "label": "APU BLEED",   "press_action": { "event": "aao_touch-ifly_b38m_bleed_apu" } },
+    { "id": "ov_eng2bl", "type": "button", "label": "ENG 2 BLEED", "press_action": { "event": "aao_touch-ifly_b38m_bleed_eng_2" } },
     { "id": "ov_trip",   "type": "button", "label": "TRIP RESET",  "press_action": { "rpn": "0" } }
   ]
 }

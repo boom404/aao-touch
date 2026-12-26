@@ -94,12 +94,16 @@ An action uses exactly **one** of these:
 
 | Field | What it does | Example |
 |---|---|---|
-| `event` | Runs an AAO script or a simulator event | `{ "event": "FENIX_A3XX-LIGHT_EXT_Nose_TOGGLE" }` |
+| `event` | Runs an AAO script or a simulator event | `{ "event": "aao_touch-fenix_a320_nose" }` |
 | `rpn` | Runs RPN code directly | `{ "rpn": "1 (>L:S_OH_ELEC_BAT1)" }` |
 | `set_var` | Writes a value to an L:Var | `{ "set_var": "S_OH_EXT_LT_NOSE", "value": 2 }` |
 
 You find your scripts in AAO under *Scripting → Manage RPN scripts*. The name for `event` is
 `group-script`, without `K:` or brackets.
+
+The included profiles use the scripts from
+[`config/aao/aao_touch_scripts.xml`](../config/aao/aao_touch_scripts.xml), named `aao_touch-<profile>_<function>`.
+You can use your own scripts just as well.
 
 A button has up to three actions:
 
@@ -182,7 +186,7 @@ Every widget needs an `id` and a `type`. The examples below go into the `widgets
 
 ```json
 { "id": "nose", "type": "button", "label": "NOSE",
-  "press_action": { "event": "FENIX_A3XX-LIGHT_EXT_Nose_TOGGLE" },
+  "press_action": { "event": "aao_touch-fenix_a320_nose" },
   "state": { "variable": "L:S_OH_EXT_LT_NOSE, Number", "active_when": 2 } }
 ```
 

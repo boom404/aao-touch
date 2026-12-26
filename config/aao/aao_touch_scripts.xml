@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScriptList xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <scripts>
+    <Script>
+      <group>aao_touch</group>
+      <label>b777_beacon</label>
+      <script>11402 (&gt;K:ROTOR_BRAKE)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>b777_landing</label>
+      <script>2202 (&gt;K:ROTOR_BRAKE) (WAIT:700) 2302 (&gt;K:ROTOR_BRAKE) (WAIT:700) 2402 (&gt;K:ROTOR_BRAKE)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>b777_rwy_turnoff</label>
+      <script>11902 (&gt;K:ROTOR_BRAKE) (WAIT:500) 12002 (&gt;K:ROTOR_BRAKE)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>b777_strobe</label>
+      <script>12202 (&gt;K:ROTOR_BRAKE)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>b777_taxi</label>
+      <script>12102 (&gt;K:ROTOR_BRAKE)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>b777_wing</label>
+      <script>11702 (&gt;K:ROTOR_BRAKE)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_apu_bleed</label>
+      <script>(L:S_OH_PNEUMATIC_APU_BLEED, Number) 0 == if{ 1 (&gt;L:S_OH_PNEUMATIC_APU_BLEED, Number) 2 (&gt;L:S_OH_PNEUMATIC_APU_BLEED_Anim, Number) } els{ 0 (&gt;L:S_OH_PNEUMATIC_APU_BLEED, Number) 0 (&gt;L:S_OH_PNEUMATIC_APU_BLEED_Anim, Number) }</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_apu_master</label>
+      <script>(L:S_OH_ELEC_APU_MASTER, Number) 0 == if{ 1 (&gt;L:S_OH_ELEC_APU_MASTER, Number) 2 (&gt;L:S_OH_ELEC_APU_MASTER_Anim, Number) } els{ 0 (&gt;L:S_OH_ELEC_APU_MASTER, Number) 0 (&gt;L:S_OH_ELEC_APU_MASTER_Anim, Number) }</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_apu_start</label>
+      <script>(L:S_OH_ELEC_APU_START, Number) ++ (&gt;L:S_OH_ELEC_APU_START, Number) (SPLIT:150) (L:S_OH_ELEC_APU_START, Number) ++ (&gt;L:S_OH_ELEC_APU_START, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_beacon</label>
+      <script>(L:S_OH_EXT_LT_BEACON, Number) ! (&gt;L:S_OH_EXT_LT_BEACON, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_eng_master_1</label>
+      <script>(L:S_ENG_MASTER_1, Number) ! (&gt;L:S_ENG_MASTER_1, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_eng_master_2</label>
+      <script>(L:S_ENG_MASTER_2, Number) ! (&gt;L:S_ENG_MASTER_2, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_eng_mode</label>
+      <script>(L:S_ENG_MODE, Number) 1 == if{ 2 } els{ 1 } (&gt;L:S_ENG_MODE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_ext_pwr</label>
+      <script>(L:S_OH_ELEC_EXT_PWR, Number) ++ (&gt;L:S_OH_ELEC_EXT_PWR, Number) (SPLIT:150) (L:S_OH_ELEC_EXT_PWR, Number) ++ (&gt;L:S_OH_ELEC_EXT_PWR, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_landing</label>
+      <script>(L:S_OH_EXT_LT_LANDING_L, Number) 1 == if{ (L:aao_touch_fenix_a320_landing_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:S_OH_EXT_LT_LANDING_L, Number) 2 == if{ 1 (&gt;L:aao_touch_fenix_a320_landing_down, Number) 1 } els{ 0 (&gt;L:aao_touch_fenix_a320_landing_down, Number) 1 } } s0 (&gt;L:S_OH_EXT_LT_LANDING_L, Number) l0 (&gt;L:S_OH_EXT_LT_LANDING_R, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_nav_logo</label>
+      <script>(L:S_OH_EXT_LT_NAV_LOGO, Number) 1 == if{ (L:aao_touch_fenix_a320_nav_logo_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:S_OH_EXT_LT_NAV_LOGO, Number) 2 == if{ 1 (&gt;L:aao_touch_fenix_a320_nav_logo_down, Number) 1 } els{ 0 (&gt;L:aao_touch_fenix_a320_nav_logo_down, Number) 1 } } (&gt;L:S_OH_EXT_LT_NAV_LOGO, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_nose</label>
+      <script>(L:S_OH_EXT_LT_NOSE, Number) 1 == if{ (L:aao_touch_fenix_a320_nose_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:S_OH_EXT_LT_NOSE, Number) 2 == if{ 1 (&gt;L:aao_touch_fenix_a320_nose_down, Number) 1 } els{ 0 (&gt;L:aao_touch_fenix_a320_nose_down, Number) 1 } } (&gt;L:S_OH_EXT_LT_NOSE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_pack_1</label>
+      <script>(L:S_OH_PNEUMATIC_PACK_1, Number) 0 == if{ 1 (&gt;L:S_OH_PNEUMATIC_PACK_1, Number) 2 (&gt;L:S_OH_PNEUMATIC_PACK_1_Anim, Number) } els{ 0 (&gt;L:S_OH_PNEUMATIC_PACK_1, Number) 0 (&gt;L:S_OH_PNEUMATIC_PACK_1_Anim, Number) }</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_pack_2</label>
+      <script>(L:S_OH_PNEUMATIC_PACK_2, Number) 0 == if{ 1 (&gt;L:S_OH_PNEUMATIC_PACK_2, Number) 2 (&gt;L:S_OH_PNEUMATIC_PACK_2_Anim, Number) } els{ 0 (&gt;L:S_OH_PNEUMATIC_PACK_2, Number) 0 (&gt;L:S_OH_PNEUMATIC_PACK_2_Anim, Number) }</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_rwy_turnoff</label>
+      <script>(L:S_OH_EXT_LT_RWY_TURNOFF, Number) ! (&gt;L:S_OH_EXT_LT_RWY_TURNOFF, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_seatbelt</label>
+      <script>(L:S_OH_SIGNS, Number) ! (&gt;L:S_OH_SIGNS, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_smoking</label>
+      <script>(L:S_OH_SIGNS_SMOKING, Number) 1 == if{ (L:aao_touch_fenix_a320_smoking_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:S_OH_SIGNS_SMOKING, Number) 2 == if{ 1 (&gt;L:aao_touch_fenix_a320_smoking_down, Number) 1 } els{ 0 (&gt;L:aao_touch_fenix_a320_smoking_down, Number) 1 } } (&gt;L:S_OH_SIGNS_SMOKING, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_strobe</label>
+      <script>(L:S_OH_EXT_LT_STROBE, Number) 1 == if{ (L:aao_touch_fenix_a320_strobe_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:S_OH_EXT_LT_STROBE, Number) 2 == if{ 1 (&gt;L:aao_touch_fenix_a320_strobe_down, Number) 1 } els{ 0 (&gt;L:aao_touch_fenix_a320_strobe_down, Number) 1 } } (&gt;L:S_OH_EXT_LT_STROBE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_wing</label>
+      <script>(L:S_OH_EXT_LT_WING, Number) ! (&gt;L:S_OH_EXT_LT_WING, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>fenix_a320_yellow_elec_pump</label>
+      <script>(L:S_OH_HYD_YELLOW_ELEC_PUMP, Number) ++ (&gt;L:S_OH_HYD_YELLOW_ELEC_PUMP, Number) (SPLIT:150) (L:S_OH_HYD_YELLOW_ELEC_PUMP, Number) ++ (&gt;L:S_OH_HYD_YELLOW_ELEC_PUMP, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_beacon</label>
+      <script>(L:VC_Beacon_Light_SW_VAL, Number) 0 == if{ 33 } els{ 32 } (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_bleed_apu</label>
+      <script>(L:VC_APU_Bleed_Air_SW_VAL, Number) 0 == if{ 37 } els{ 36 } (&gt;L:VC_Air_Systems_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_bleed_eng_1</label>
+      <script>(L:VC_Engine_1_Bleed_Air_SW_VAL, Number) 0 == if{ 33 } els{ 32 } (&gt;L:VC_Air_Systems_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_bleed_eng_2</label>
+      <script>(L:VC_Engine_2_Bleed_Air_SW_VAL, Number) 0 == if{ 35 } els{ 34 } (&gt;L:VC_Air_Systems_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_emer_exit</label>
+      <script>(L:VC_Emergency_Light_SW_VAL, Number) 0 == if{ 12 (&gt;L:VC_Miscellaneous_trigger_VAL, Number) } els{ 13 (&gt;L:VC_Miscellaneous_trigger_VAL, Number) (WAIT:350) 13 (&gt;L:VC_Miscellaneous_trigger_VAL, Number) }</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_fuel_1_aft</label>
+      <script>(L:VC_Fuel_L_Aft_SW_VAL, Number) 0 == if{ 6 } els{ 7 } (&gt;L:VC_Fuel_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_fuel_1_fwd</label>
+      <script>(L:VC_Fuel_L_Fwd_SW_VAL, Number) 0 == if{ 8 } els{ 9 } (&gt;L:VC_Fuel_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_fuel_2_aft</label>
+      <script>(L:VC_Fuel_R_Aft_SW_VAL, Number) 0 == if{ 12 } els{ 13 } (&gt;L:VC_Fuel_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_fuel_2_fwd</label>
+      <script>(L:VC_Fuel_R_Fwd_SW_VAL, Number) 0 == if{ 10 } els{ 11 } (&gt;L:VC_Fuel_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_fuel_crossfeed</label>
+      <script>1 (&gt;L:VC_Fuel_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_fuel_ctr_l</label>
+      <script>(L:VC_Fuel_CENTER_L_SW_VAL, Number) 0 == if{ 2 } els{ 3 } (&gt;L:VC_Fuel_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_fuel_ctr_r</label>
+      <script>(L:VC_Fuel_CENTER_R_SW_VAL, Number) 0 == if{ 4 } els{ 5 } (&gt;L:VC_Fuel_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_landing</label>
+      <script>(L:VC_Landing_Light_1_SW_VAL, Number) 10 == if{ (L:aao_touch_ifly_b38m_landing_down, Number) 0 == if{ 19 } els{ 18 } } els{ (L:VC_Landing_Light_1_SW_VAL, Number) 20 == if{ 1 (&gt;L:aao_touch_ifly_b38m_landing_down, Number) 18 } els{ 0 (&gt;L:aao_touch_ifly_b38m_landing_down, Number) 19 } } s0 (&gt;L:VC_Miscellaneous_trigger_VAL, Number) (WAIT:50) l0 2 + (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_pack_l</label>
+      <script>(L:VC_Pack_1_SW_VAL, Number) 0 == if{ 25 } els{ 24 } (&gt;L:VC_Air_Systems_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_pack_r</label>
+      <script>(L:VC_Pack_2_SW_VAL, Number) 0 == if{ 27 } els{ 26 } (&gt;L:VC_Air_Systems_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_position</label>
+      <script>(L:VC_Position_Light_SW_VAL, Number) 10 == if{ (L:aao_touch_ifly_b38m_position_down, Number) 0 == if{ 31 } els{ 30 } } els{ (L:VC_Position_Light_SW_VAL, Number) 20 == if{ 1 (&gt;L:aao_touch_ifly_b38m_position_down, Number) 30 } els{ 0 (&gt;L:aao_touch_ifly_b38m_position_down, Number) 31 } } (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_rwy_turnoff</label>
+      <script>(L:VC_Runway_Turnoff_Light_L_SW_VAL, Number) 0 == if{ 23 } els{ 22 } s0 (&gt;L:VC_Miscellaneous_trigger_VAL, Number) (WAIT:150) l0 2 + (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_seatbelt</label>
+      <script>(L:VC_Fasten_Belts_SW_VAL, Number) 10 == if{ (L:aao_touch_ifly_b38m_seatbelt_down, Number) 0 == if{ 16 } els{ 17 } } els{ (L:VC_Fasten_Belts_SW_VAL, Number) 20 == if{ 1 (&gt;L:aao_touch_ifly_b38m_seatbelt_down, Number) 17 } els{ 0 (&gt;L:aao_touch_ifly_b38m_seatbelt_down, Number) 16 } } (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_smoking</label>
+      <script>(L:VC_No_Smoking_SW_VAL, Number) 10 == if{ (L:aao_touch_ifly_b38m_smoking_down, Number) 0 == if{ 14 } els{ 15 } } els{ (L:VC_No_Smoking_SW_VAL, Number) 20 == if{ 1 (&gt;L:aao_touch_ifly_b38m_smoking_down, Number) 15 } els{ 0 (&gt;L:aao_touch_ifly_b38m_smoking_down, Number) 14 } } (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_taxi</label>
+      <script>(L:VC_Taxi_Light_SW_VAL, Number) 0 == if{ 27 } els{ 26 } (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_wing</label>
+      <script>(L:VC_Wing_Light_SW_VAL, Number) 0 == if{ 35 } els{ 34 } (&gt;L:VC_Miscellaneous_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ifly_b38m_wing_anti_ice</label>
+      <script>(L:VC_Wing_AntiIce_SW_VAL, Number) 0 == if{ 20 } els{ 19 } (&gt;L:VC_Anti_Ice_trigger_VAL, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_adr_1</label>
+      <script>(L:INI_ADR1_BUTTON, Bool) ! (&gt;L:INI_ADR1_BUTTON, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_adr_2</label>
+      <script>(L:INI_ADR2_BUTTON, Bool) ! (&gt;L:INI_ADR2_BUTTON, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_adr_3</label>
+      <script>(L:INI_ADR3_BUTTON, Bool) ! (&gt;L:INI_ADR3_BUTTON, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_ap_1</label>
+      <script>1 (&gt;IE:AIRLINER_FCU_AP_1)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_ap_2</label>
+      <script>1 (&gt;IE:AIRLINER_FCU_AP_2)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_appr</label>
+      <script>1 (&gt;IE:AIRLINER_FCU_APPR)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_apu_bleed</label>
+      <script>(L:INI_AIR_BLEED_APU, Bool) ! (&gt;L:INI_AIR_BLEED_APU, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_apu_gen</label>
+      <script>(L:INI_GEN_APU_GEN_SWITCH, Bool) ! (&gt;L:INI_GEN_APU_GEN_SWITCH, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_apu_master</label>
+      <script>(L:INI_APU_MASTER_SWITCH, Bool) ! (&gt;L:INI_APU_MASTER_SWITCH, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_apu_start</label>
+      <script>(L:INI_APU_START_BUTTON, Bool) ! (&gt;L:INI_APU_START_BUTTON, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_athr</label>
+      <script>1 (&gt;IE:AIRLINER_FCU_ATHR)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_beacon</label>
+      <script>(L:INI_LIGHTS_BEACON, Bool) ! (&gt;L:INI_LIGHTS_BEACON, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_eng_crank</label>
+      <script>0 (&gt;L:INI_IGNITION_KNOB, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_eng_master_1</label>
+      <script>1 (&gt;IE:AIRLINER_ENG_MASTER_1)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_eng_master_2</label>
+      <script>1 (&gt;IE:AIRLINER_ENG_MASTER_2)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_eng_mode</label>
+      <script>(L:INI_IGNITION_KNOB, Number) 2 == if{ 1 } els{ 2 } (&gt;L:INI_IGNITION_KNOB, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_fd</label>
+      <script>1 (&gt;IE:AIRLINER_FCU_FD)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_hud_left</label>
+      <script>1 (L:INI_HUD_LEFT_STATE, Bool) ! (&gt;IE:2:AIRLINER_HUD_HANDLE_LEFT)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_ir_1</label>
+      <script>(L:INI_IR1_STATE, Bool) ! (&gt;L:INI_IR1_STATE, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_ir_2</label>
+      <script>(L:INI_IR2_STATE, Bool) ! (&gt;L:INI_IR2_STATE, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_ir_3</label>
+      <script>(L:INI_IR3_STATE, Bool) ! (&gt;L:INI_IR3_STATE, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_irs_1</label>
+      <script>(L:INI_IRS1_STATE, Number) 1 == if{ (L:aao_touch_ini_a350_irs_1_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_IRS1_STATE, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_irs_1_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_irs_1_down, Number) 1 } } (&gt;L:INI_IRS1_STATE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_irs_2</label>
+      <script>(L:INI_IRS2_STATE, Number) 1 == if{ (L:aao_touch_ini_a350_irs_2_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_IRS2_STATE, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_irs_2_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_irs_2_down, Number) 1 } } (&gt;L:INI_IRS2_STATE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_irs_3</label>
+      <script>(L:INI_IRS3_STATE, Number) 1 == if{ (L:aao_touch_ini_a350_irs_3_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_IRS3_STATE, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_irs_3_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_irs_3_down, Number) 1 } } (&gt;L:INI_IRS3_STATE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_loc</label>
+      <script>1 (&gt;IE:AIRLINER_FCU_LOC)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_logo</label>
+      <script>(L:INI_LIGHTS_LOGO, Number) 1 == if{ (L:aao_touch_ini_a350_logo_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_LIGHTS_LOGO, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_logo_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_logo_down, Number) 1 } } (&gt;L:INI_LIGHTS_LOGO, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_ls</label>
+      <script>(L:INI_LS_CAPTAIN, Bool) ! (&gt;L:INI_LS_CAPTAIN, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_mobile</label>
+      <script>(L:INI_SIGNS_NO_MOBILE, Number) 1 == if{ (L:aao_touch_ini_a350_mobile_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_SIGNS_NO_MOBILE, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_mobile_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_mobile_down, Number) 1 } } (&gt;L:INI_SIGNS_NO_MOBILE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_nav</label>
+      <script>(L:INI_LIGHTS_NAV, Number) 1 == if{ (L:aao_touch_ini_a350_nav_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_LIGHTS_NAV, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_nav_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_nav_down, Number) 1 } } (&gt;L:INI_LIGHTS_NAV, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_nose</label>
+      <script>(L:INI_LIGHTS_NOSE, Number) 1 == if{ (L:aao_touch_ini_a350_nose_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_LIGHTS_NOSE, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_nose_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_nose_down, Number) 1 } } (&gt;L:INI_LIGHTS_NOSE, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_pack_1</label>
+      <script>(L:INI_AIR_PACK1_BUTTON, Bool) ! (&gt;L:INI_AIR_PACK1_BUTTON, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_pack_2</label>
+      <script>(L:INI_AIR_PACK2_BUTTON, Bool) ! (&gt;L:INI_AIR_PACK2_BUTTON, Bool)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_seatbelt</label>
+      <script>(L:INI_SEATBELTS_SWITCH, Number) 1 == if{ (L:aao_touch_ini_a350_seatbelt_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_SEATBELTS_SWITCH, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_seatbelt_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_seatbelt_down, Number) 1 } } (&gt;L:INI_SEATBELTS_SWITCH, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_smoking</label>
+      <script>(L:INI_NO_SMOKING_SWITCH, Number) 1 == if{ (L:aao_touch_ini_a350_smoking_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_NO_SMOKING_SWITCH, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_smoking_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_smoking_down, Number) 1 } } (&gt;L:INI_NO_SMOKING_SWITCH, Number)</script>
+    </Script>
+    <Script>
+      <group>aao_touch</group>
+      <label>ini_a350_strobe</label>
+      <script>(L:INI_LIGHTS_STROBE, Number) 1 == if{ (L:aao_touch_ini_a350_strobe_down, Number) 0 == if{ 2 } els{ 0 } } els{ (L:INI_LIGHTS_STROBE, Number) 2 == if{ 1 (&gt;L:aao_touch_ini_a350_strobe_down, Number) 1 } els{ 0 (&gt;L:aao_touch_ini_a350_strobe_down, Number) 1 } } (&gt;L:INI_LIGHTS_STROBE, Number)</script>
+    </Script>
+  </scripts>
+</ScriptList>
